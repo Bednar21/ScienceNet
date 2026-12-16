@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2330" height="576" viewBox="0 0 2330 576" font-family="Segoe UI, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="50" font-size="30" font-weight="700" fill="#14213d">ScienceNet — mapa ścieżki użytkownika</text>
+<text x="30" y="82" font-size="16" fill="#555">Wyszukiwanie (NASA → lokalna baza), szczegóły zdjęcia i pełny CRUD w „Mojej bibliotece”</text>
+<rect x="205" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="305.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">1. Start</text>
+<path d="M404 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="415" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="515.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">2. Pierwsze</text>
+<text x="515.0" y="152" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">wyszukanie</text>
+<path d="M614 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="625" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="725.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">3. Powtórka</text>
+<path d="M824 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="835" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="935.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">4. Przewijanie</text>
+<text x="935.0" y="152" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">galerii</text>
+<path d="M1034 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="1045" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="1145.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">5. Szczegóły</text>
+<path d="M1244 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="1255" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="1355.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">6. Zapis (Create)</text>
+<path d="M1454 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="1465" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="1565.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">7. Biblioteka (Read)</text>
+<path d="M1664 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="1675" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="1775.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">8. Edycja (Update)</text>
+<path d="M1874 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="1885" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="1985.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">9. Usunięcie</text>
+<text x="1985.0" y="152" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">(Delete)</text>
+<path d="M2084 138 l10 0" stroke="#fca311" stroke-width="3"/>
+<rect x="2095" y="110" width="200" height="56" rx="10" fill="#14213d"/>
+<text x="2195.0" y="134" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">10. Restart</text>
+<text x="30" y="220" font-size="16" font-weight="700" fill="#14213d">Działanie</text>
+<text x="30" y="240" font-size="16" font-weight="700" fill="#14213d">użytkownika</text>
+<rect x="208" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="218" y="212" font-size="13" fill="#222">Dwuklik START.cmd,</text>
+<text x="218" y="230" font-size="13" fill="#222">otwiera się portal</text>
+<rect x="418" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="428" y="212" font-size="13" fill="#222">Wpisuje „Mars” i</text>
+<text x="428" y="230" font-size="13" fill="#222">zatwierdza</text>
+<rect x="628" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="638" y="212" font-size="13" fill="#222">Zatwierdza „ MARS ”</text>
+<text x="638" y="230" font-size="13" fill="#222">ponownie</text>
+<rect x="838" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="848" y="212" font-size="13" fill="#222">Przewija w dół (karta</text>
+<text x="848" y="230" font-size="13" fill="#222">Network otwarta)</text>
+<rect x="1048" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="1058" y="212" font-size="13" fill="#222">Klika kartę</text>
+<rect x="1258" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="1268" y="212" font-size="13" fill="#222">„Zapisz w bibliotece” →</text>
+<text x="1268" y="230" font-size="13" fill="#222">formularz</text>
+<rect x="1468" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="1478" y="212" font-size="13" fill="#222">Szuka, filtruje po tagu</text>
+<rect x="1678" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="1688" y="212" font-size="13" fill="#222">Edytuj → zmienia notatkę</text>
+<text x="1688" y="230" font-size="13" fill="#222">/ zdjęcie</text>
+<rect x="1888" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="1898" y="212" font-size="13" fill="#222">Usuń → potwierdza nazwę</text>
+<text x="1898" y="230" font-size="13" fill="#222">wpisu</text>
+<rect x="2098" y="188" width="194" height="96" rx="6" fill="#fff2a8" stroke="#d0d0d0"/>
+<text x="2108" y="212" font-size="13" fill="#222">STOP.cmd, START.cmd</text>
+<text x="30" y="332" font-size="16" font-weight="700" fill="#14213d">Co widzi</text>
+<rect x="208" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="218" y="324" font-size="13" fill="#222">Wyszukiwarka, przykłady,</text>
+<text x="218" y="342" font-size="13" fill="#222">wskazówka o angielskich</text>
+<text x="218" y="360" font-size="13" fill="#222">frazach</text>
+<rect x="418" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="428" y="324" font-size="13" fill="#222">„Źródło wyników — NASA</text>
+<text x="428" y="342" font-size="13" fill="#222">API” i czas pobrania</text>
+<rect x="628" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="638" y="324" font-size="13" fill="#222">„Źródło wyników —</text>
+<text x="638" y="342" font-size="13" fill="#222">lokalna baza”, ta sama</text>
+<text x="638" y="360" font-size="13" fill="#222">kolejność</text>
+<rect x="838" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="848" y="324" font-size="13" fill="#222">Karty pojawiają się</text>
+<text x="848" y="342" font-size="13" fill="#222">niezależnie, szkielety,</text>
+<text x="848" y="360" font-size="13" fill="#222">Ponów przy błędzie</text>
+<rect x="1048" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="1058" y="324" font-size="13" fill="#222">Większy podgląd,</text>
+<text x="1058" y="342" font-size="13" fill="#222">metadane, autor, link do</text>
+<text x="1058" y="360" font-size="13" fill="#222">NASA</text>
+<rect x="1258" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="1268" y="324" font-size="13" fill="#222">Komunikat „Wpis zapisany</text>
+<text x="1268" y="342" font-size="13" fill="#222">w bibliotece.”</text>
+<rect x="1468" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="1478" y="324" font-size="13" fill="#222">Lista z miniaturami i</text>
+<text x="1478" y="342" font-size="13" fill="#222">datami</text>
+<rect x="1678" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="1688" y="324" font-size="13" fill="#222">„Zmiany zapisane w</text>
+<text x="1688" y="342" font-size="13" fill="#222">bazie.”</text>
+<rect x="1888" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="1898" y="324" font-size="13" fill="#222">Wpis znika z listy,</text>
+<text x="1898" y="342" font-size="13" fill="#222">zdjęcia NASA zostają</text>
+<rect x="2098" y="300" width="194" height="96" rx="6" fill="#c9f0ff" stroke="#d0d0d0"/>
+<text x="2108" y="324" font-size="13" fill="#222">Wyniki i wpisy nadal są</text>
+<text x="30" y="444" font-size="16" font-weight="700" fill="#14213d">Co robi system</text>
+<rect x="208" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="218" y="436" font-size="13" fill="#222">Strona startowa NIE</text>
+<text x="218" y="454" font-size="13" fill="#222">wysyła zapytań do NASA</text>
+<rect x="418" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="428" y="436" font-size="13" fill="#222">Brak strony w SQLite →</text>
+<text x="428" y="454" font-size="13" fill="#222">NASA /search → atomowy</text>
+<text x="428" y="472" font-size="13" fill="#222">zapis</text>
+<rect x="628" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="638" y="436" font-size="13" fill="#222">Normalizacja → ten sam</text>
+<text x="638" y="454" font-size="13" fill="#222">klucz → odczyt z SQLite,</text>
+<text x="638" y="472" font-size="13" fill="#222">0 żądań do NASA</text>
+<rect x="838" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="848" y="436" font-size="13" fill="#222">IntersectionObserver +</text>
+<text x="848" y="454" font-size="13" fill="#222">kolejka 4 (lub 1);</text>
+<text x="848" y="472" font-size="13" fill="#222">strumień → plik na dysku</text>
+<rect x="1048" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="1058" y="436" font-size="13" fill="#222">Wariant preview</text>
+<text x="1058" y="454" font-size="13" fill="#222">pobierany dopiero tutaj;</text>
+<text x="1058" y="472" font-size="13" fill="#222">SPA bez przeładowania</text>
+<rect x="1258" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="1268" y="436" font-size="13" fill="#222">POST /api/entries → 201,</text>
+<text x="1268" y="454" font-size="13" fill="#222">wpis w SQLite</text>
+<rect x="1468" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="1478" y="436" font-size="13" fill="#222">GET /api/entries?q=&amp;tag=</text>
+<rect x="1678" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="1688" y="436" font-size="13" fill="#222">PATCH /api/entries/{id}</text>
+<text x="1688" y="454" font-size="13" fill="#222">→ 200, nowa data zmiany</text>
+<rect x="1888" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="1898" y="436" font-size="13" fill="#222">DELETE → 204, potem 404;</text>
+<text x="1898" y="454" font-size="13" fill="#222">dane NASA nietknięte</text>
+<rect x="2098" y="412" width="194" height="96" rx="6" fill="#d5f5d0" stroke="#d0d0d0"/>
+<text x="2108" y="436" font-size="13" fill="#222">Ta sama baza</text>
+<text x="2108" y="454" font-size="13" fill="#222">data/sciencenet.db;</text>
+<text x="2108" y="472" font-size="13" fill="#222">obrazy z data/images</text>
+<text x="30" y="551" font-size="13" fill="#777">Projekt edukacyjny, niepowiązany z NASA. Kolory: żółty — użytkownik, niebieski — interfejs, zielony — system.</text>
+</svg>

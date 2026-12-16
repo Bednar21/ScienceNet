@@ -1,0 +1,39 @@
+{
+  "data": "2026-12-16T16:03:18.787998+00:00",
+  "parametry": {
+    "q": "Mars",
+    "page": 1,
+    "page_size": 24
+  },
+  "kroki": [
+    {
+      "zapytanie": "Mars",
+      "source": "nasa",
+      "total_hits": 26917,
+      "liczba_pozycji": 24,
+      "cached_at": "2026-12-16T16:03:19.352342Z"
+    },
+    {
+      "zapytanie": "  MARS  ",
+      "source": "database",
+      "dodatkowe_wywolania_nasa_search": 0
+    }
+  ],
+  "przykladowy_nasa_id": "NHQ201905310045",
+  "tytul": "Mars Celebration",
+  "miniatura": {
+    "pierwsze_zadanie": {
+      "status": 200,
+      "content_type": "image/jpeg",
+      "bajty": 33328,
+      "zrodlo": "nasa-stream"
+    },
+    "drugie_zadanie": {
+      "status": 200,
+      "bajty": 33328,
+      "zrodlo": "disk"
+    }
+  },
+  "zdjec_w_bazie": 24,
+  "wynik": "ZALICZONY"
+}

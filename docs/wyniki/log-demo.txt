@@ -1,0 +1,18 @@
+# Fragment logs/backend.log z demonstracji na osobnej bazie demo (data/demo-20261216-165611), 2026-12-16.
+# 1) pierwsze wyszukiwanie 'Mars' -> NASA, 2) '  MARS ' -> SQLite (zero żądań do NASA), 3) miniatury: strumień z NASA -> plik na dysku.
+2026-12-16 16:56:21,345 INFO    sciencenet.search: [DB] odczyt: brak kompletnej strony key=v1|q=mars|media=image|ys=|ye=|page=1|size=24
+2026-12-16 16:56:21,348 INFO    sciencenet.search: [DB] odczyt po blokadzie: brak kompletnej strony key=v1|q=mars|media=image|ys=|ye=|page=1|size=24
+2026-12-16 16:56:21,348 INFO    sciencenet.search: [NASA] brak strony w bazie -> wyjście do NASA /search key=v1|q=mars|media=image|ys=|ye=|page=1|size=24
+2026-12-16 16:56:21,761 INFO    sciencenet.nasa: [NASA] GET https://images-api.nasa.gov/search?q=mars&media_type=image&page=1&page_size=24 -> HTTP 200 (412 ms, próba 1)
+2026-12-16 16:56:21,820 INFO    sciencenet.search: [DB] zapisano atomowo stronę: 24 zdjęć (pominięto 0), total_hits=26917
+2026-12-16 16:56:21,887 INFO    sciencenet.images: [OBRAZ] pobieranie pliku z NASA (strumień): id=1 wariant=thumb(thumb) https://images-assets.nasa.gov/image/NHQ201905310045/NHQ201905310045~thumb.jpg
+2026-12-16 16:56:21,902 INFO    sciencenet.images: [OBRAZ] pobieranie pliku z NASA (strumień): id=3 wariant=thumb(thumb) https://images-assets.nasa.gov/image/NHQ201905310042/NHQ201905310042~thumb.jpg
+2026-12-16 16:56:21,904 INFO    sciencenet.images: [OBRAZ] pobieranie pliku z NASA (strumień): id=4 wariant=thumb(thumb) https://images-assets.nasa.gov/image/NHQ201906010008/NHQ201906010008~thumb.jpg
+2026-12-16 16:56:21,908 INFO    sciencenet.images: [OBRAZ] pobieranie pliku z NASA (strumień): id=8 wariant=thumb(thumb) https://images-assets.nasa.gov/image/NHQ201905310040/NHQ201905310040~thumb.jpg
+2026-12-16 16:56:21,993 INFO    sciencenet.images: [OBRAZ] zapisano atomowo na dysku: 00000001-thumb.jpg (33328 B)
+2026-12-16 16:56:22,003 INFO    sciencenet.images: [OBRAZ] zapisano atomowo na dysku: 00000008-thumb.jpg (40647 B)
+2026-12-16 16:56:22,011 INFO    sciencenet.images: [OBRAZ] zapisano atomowo na dysku: 00000003-thumb.jpg (32380 B)
+...
+2026-12-16 16:56:45,916 INFO    sciencenet.search: [DB] odczyt strony z SQLite: 24 pozycji, pobrana 2026-12-16T15:56:21.761944+00:00 key=v1|q=mars|media=image|ys=|ye=|page=1|size=24
+2026-12-16 16:56:28,579 INFO    sciencenet.images: [OBRAZ] z dysku (bez NASA): id=1 wariant=thumb plik=00000001-thumb.jpg
+2026-12-16 16:56:28,580 INFO    sciencenet.images: [OBRAZ] z dysku (bez NASA): id=2 wariant=thumb plik=00000002-thumb.jpg
