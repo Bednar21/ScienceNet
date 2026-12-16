@@ -75,7 +75,7 @@ NASA. Nie zawierają danych prywatnych.
 |---|---|---|
 | Start (bez wyszukiwania w tle) | ![](zrzuty/01-start-1440.png) | — |
 | Pierwsze wyszukanie „Mars” — **Źródło wyników — NASA API** | ![](zrzuty/02-wyniki-nasa-1440.png) | — |
-| Powtórka „  MARS ” — **Źródło wyników — lokalna baza** (8 ms) | ![](zrzuty/03-wyniki-baza-1440.png) | ![](zrzuty/10-wyniki-390.png) |
+| Powtórka „  MARS ” — **Źródło wyników — lokalna baza** (5 ms) | ![](zrzuty/03-wyniki-baza-1440.png) | ![](zrzuty/10-wyniki-390.png) |
 | Galeria na telefonie | — | ![](zrzuty/10b-galeria-390.png) |
 | Szczegóły zdjęcia (podgląd `medium`, opis jako tekst, link do NASA) | ![](zrzuty/04-szczegoly-1440.png) | ![](zrzuty/11-szczegoly-390.png) |
 | Formularz — walidacja wymaganego tytułu | ![](zrzuty/05-formularz-walidacja-1440.png) | — |

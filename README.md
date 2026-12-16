@@ -43,6 +43,25 @@ TypeScript < 6.1, a wtyczki `eslint-plugin-react`, `jsx-a11y` i `import` nie obs
 Dlatego użyto zgodnej pary TypeScript 6.0 + ESLint 9. `npm ci` wypisuje ostrzeżenie, że ESLint 9 jest
 „deprecated” — to informacja o cyklu życia, nie błąd; lint działa i jest częścią TEST.cmd.
 
+### Interfejs (ScienceNet 2.0)
+
+Ciemny motyw „aerospace” zbudowany wyłącznie na tym, co już jest w projekcie — bez nowych pakietów npm:
+
+- **Style:** jeden plik [frontend/app/globals.css](frontend/app/globals.css) z tokenami (kolory, promienie, cienie)
+  i klasami komponentów. Tailwind CSS ani lucide-react nie zostały dodane — nie było ich w projekcie,
+  a cały wygląd da się uzyskać zwykłym CSS bez nowej zależności i zmiany konfiguracji builda.
+- **Ikony:** własne komponenty SVG w [frontend/components/Icons.tsx](frontend/components/Icons.tsx) (dekoracyjne, `aria-hidden`).
+- **Czcionki:** Plus Jakarta Sans (tekst) i JetBrains Mono (dane techniczne) przez `next/font/google`,
+  część pakietu `next`. Pliki czcionek są pobierane **raz, podczas budowania** (`next build` potrzebuje
+  wtedy internetu, tak jak `npm ci`), a potem serwowane lokalnie z `/_next/static/media` — przeglądarka
+  użytkownika nie łączy się z Google.
+- **Pasek statusu wyników** pokazuje tylko rzeczywiste dane: źródło (NASA API / lokalna baza), czas zapisania
+  strony, liczbę trafień, stronę, liczbę pozycji, czas odpowiedzi API zmierzony w przeglądarce
+  (`performance.now()`) i bieżący stan kolejki miniatur (aktywne / oczekujące).
+- **Skrót klawiszowy:** `/` przenosi fokus do pola wyszukiwania (poza polami formularzy).
+- Responsywność: 1 kolumna galerii na telefonie, 2 na tablecie, 3–4 na komputerze; `prefers-reduced-motion`
+  wyłącza animacje, uniesienia i powiększenia.
+
 ## 2. Start jednym dwuklikiem
 
 1. Dwuklik **`START.cmd`** w katalogu projektu (działa z dowolnego katalogu wywołania i w ścieżkach
@@ -181,7 +200,7 @@ ScienceNet/
 │  └─ tests/                               pytest + kontrolowany serwer dla E2E
 ├─ frontend/
 │  ├─ app/                                 strony App Router: /, /zdjecie/[id], /biblioteka…
-│  ├─ components/                          komponenty klienckie (wyszukiwarka, galeria, formularze)
+│  ├─ components/                          komponenty klienckie (wyszukiwarka, galeria, formularze, ikony SVG)
 │  ├─ lib/                                 klient API, kolejka miniatur, pamięć przewijania
 │  └─ e2e/                                 testy Playwright
 ├─ docs/                                   dokumentacja, zrzuty, wyniki, materiały narzędziowe
@@ -201,6 +220,7 @@ ScienceNet/
 | `npm ci` kończy się EPERM / EBUSY | Plik w `node_modules` blokuje działający proces lub antywirus. Uruchom `STOP.cmd`, zamknij `npm run dev` i ponów START. |
 | Okno START zamyka się po błędzie zbyt szybko | Okno czeka na klawisz przy błędzie; pełne logi są w `logs\`. Podgląd: `LOGI.cmd`. |
 | Ścieżka z polskimi znakami lub spacją | Obsługiwana — sprawdzone uruchomieniem z folderu ze spacją i katalogiem testowym „dane testowe ś”. |
+| Budowanie frontendu kończy się błędem pobierania czcionki | `next build` pobiera pliki czcionek (`next/font/google`) — wymaga internetu tak jak instalacja zależności. Po zbudowaniu aplikacja działa bez połączenia z Google. Ponów START po przywróceniu sieci. |
 | Brak miniatur bez sieci | Bez sieci działają tylko obrazy już zapisane w `data\images`; dla pozostałych karta pokazuje komunikat i przycisk „Ponów”. Pełnego trybu offline nie ma. |
 
 ## 10. Licencja i źródła
