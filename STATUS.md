@@ -4,7 +4,7 @@ Ostatnia aktualizacja: 2026-12-16 (projekt ukończony i zweryfikowany)
 
 ## Środowisko (zweryfikowane)
 - Windows 11 Pro x64, PowerShell 5.1, katalog: `%USERPROFILE%\Desktop\szkolenie\szkolenie.app\ScienceNet`
-- Git 2.56.1 (tożsamość ustawiona lokalnie dla repozytorium, 4 logiczne commity, bez push), Python 3.15.3, Node v26.15.0 LTS, npm 11.21.3, VS Code 1.151
+- Git 2.56.1 (tożsamość ustawiona lokalnie dla repozytorium, commity wypchnięte na https://github.com/Bednar21/ScienceNet), Python 3.15.3, Node v26.15.0 LTS, npm 11.21.3, VS Code 1.151
 - Chromium Playwright 1259 (`%LOCALAPPDATA%\ms-playwright`)
 
 ## Wymagania i postęp

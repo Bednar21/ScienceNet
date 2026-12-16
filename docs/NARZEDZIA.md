@@ -104,8 +104,9 @@ SN-20 (archiwum ZIP i odbiór z rozpakowanej kopii) ma stan zgodny z wynikiem we
   `frontend/.next*`, wyniki testów i `ScienceNet.zip`.
 - Tożsamość Git ustawiono **tylko dla tego repozytorium** (`git config --local user.name/user.email`,
   konfiguracja globalna bez zmian) i wykonano 4 logiczne commity na gałęzi `master`: backend, frontend,
-  skrypty i konfiguracja, dokumentacja z materiałami. Historia: `git log --oneline`. Nie wykonano `push`
-  (brak zdalnego repozytorium).
+  skrypty i konfiguracja, dokumentacja z materiałami. Historia: `git log --oneline`.
+- Zdalne repozytorium (publiczne): https://github.com/Bednar21/ScienceNet — `origin`, gałąź `master`
+  śledzi `origin/master`. Kolejne zmiany: `git add …`, `git commit`, `git push`.
 
 ## VS Code
 
