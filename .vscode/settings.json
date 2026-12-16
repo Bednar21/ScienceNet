@@ -1,0 +1,11 @@
+{
+  // Ustawienia wyłącznie tego obszaru roboczego (nie zmieniają preferencji globalnych).
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/backend",
+  "python.testing.pytestArgs": ["tests"],
+  "eslint.workingDirectories": ["frontend"],
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
+  "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true, "**/.ruff_cache": true },
+  "search.exclude": { "**/node_modules": true, "**/.next": true, "**/.next-test": true, ".venv": true, "data": true }
+}

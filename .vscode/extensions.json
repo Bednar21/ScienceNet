@@ -1,0 +1,13 @@
+{
+  // Rekomendowane rozszerzenia — VS Code tylko je proponuje; nic nie instaluje się samo.
+  "recommendations": [
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "dbaeumer.vscode-eslint",
+    "ms-playwright.playwright",
+    "hediet.vscode-drawio",
+    "bpmn-io.vs-code-bpmn-io",
+    "mechatroner.rainbow-csv",
+    "qwtel.sqlite-viewer"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  // Zadania projektu ScienceNet (Terminal → Run Task…). Wymagają otwarcia folderu ScienceNet jako obszaru roboczego.
+  // Uruchamiają te same skrypty co START.cmd / STOP.cmd / TEST.cmd / LOGI.cmd — bez zmiany ustawień globalnych.
+  "version": "2.0.0",
+  "options": { "env": { "SCIENCENET_NOPAUSE": "1" } },
+  "tasks": [
+    {
+      "label": "ScienceNet: Start",
+      "detail": "Zależności, migracje, API + portal, otwarcie przeglądarki (baza: data/sciencenet.db)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/start.ps1"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Start (osobna baza demo)",
+      "detail": "Jak Start, ale z nową, pustą bazą data/demo-<data> — dane użytkownika pozostają nietknięte",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/start.ps1", "-Demo"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Start (wznowienie ostatniej bazy demo)",
+      "detail": "Restart z najnowszą bazą data/demo-* — pokaz, że wyniki przetrwały restart",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/start.ps1", "-ContinueDemo"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Stop",
+      "detail": "Zatrzymuje wyłącznie procesy uruchomione przez START (zweryfikowane PID)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/stop.ps1"],
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Testy",
+      "detail": "ruff, kontrola materiałów, pytest, migracje, ESLint, tsc, build, Playwright (baza tymczasowa)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/test.ps1"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Testy + test na żywo z NASA",
+      "detail": "Jak Testy, a dodatkowo jedno prawdziwe wyszukiwanie w NASA na osobnej bazie tymczasowej",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/test.ps1", "-Live"],
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Logi na żywo",
+      "detail": "[DB] odczyt z SQLite, [NASA] wyjście do NASA, [OBRAZ] pliki graficzne",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/scripts/logs.ps1"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "ScienceNet: Kontrola materiałów",
+      "detail": "Poprawność plików drawio, BPMN, CSV (Jira/Asana/Miro) i SVG",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["-X", "utf8", "${workspaceFolder}/scripts/materialy/sprawdz_materialy.py"],
+      "problemMatcher": []
+    }
+  ]
+}

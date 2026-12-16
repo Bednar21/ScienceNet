@@ -1,0 +1,32 @@
+# Sekrety i konfiguracja lokalna
+.env
+.env.*
+!.env.example
+
+# Dane użytkownika (baza SQLite, pobrane obrazy, bazy demonstracyjne), stan procesów, logi
+data/
+run/
+logs/
+*.db
+*.db-wal
+*.db-shm
+
+# Środowiska i zależności
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Wyniki kompilacji i testów
+frontend/.next/
+frontend/.next-test/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+frontend/next-env.d.ts
+
+# Archiwum do oddania
+ScienceNet.zip
