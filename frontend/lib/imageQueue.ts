@@ -37,7 +37,6 @@ class ImageQueue {
       /* tryb prywatny — ustawienie tylko na czas sesji */
     }
     this.pump();
-    this.listeners.forEach((l) => l());
   }
 
   loadSavedLimit(): void {
@@ -91,6 +90,8 @@ class ImageQueue {
       // Udostępnione do obserwacji w testach E2E i w konsoli podczas demonstracji.
       (window as unknown as { __thumbQueue?: unknown }).__thumbQueue = this.stats();
     }
+    // Subskrybenci (selektor limitu, pasek telemetrii) widzą rzeczywisty stan kolejki.
+    this.listeners.forEach((l) => l());
   }
 }
 

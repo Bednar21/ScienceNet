@@ -8,6 +8,7 @@ import { errorMessage, formatDateTime, isAbort, type EntryList, type TagCount } 
 import { clearFlash, peekFlash } from "@/lib/flash";
 
 import { useApi } from "./ApiProvider";
+import { Icon } from "./Icons";
 import { LazyImage } from "./LazyImage";
 
 export function LibraryView() {
@@ -57,13 +58,15 @@ export function LibraryView() {
     <>
       <div className="page-head">
         <div>
+          <p className="kicker">Biblioteka badawcza · SQLite</p>
           <h1>Moja biblioteka</h1>
-          <p className="small" style={{ margin: 0 }}>
+          <p className="page-sub">
             Własne wpisy naukowe zapisane w lokalnej bazie SQLite. Usunięcie wpisu nie usuwa zdjęcia NASA.
           </p>
         </div>
         <Link href="/biblioteka/nowy" className="btn btn-primary">
-          + Nowy wpis
+          <Icon name="plus" size={17} />
+          Nowy wpis
         </Link>
       </div>
 
@@ -73,14 +76,18 @@ export function LibraryView() {
         </div>
       )}
 
-      <form className="toolbar" role="search" onSubmit={onSearch}>
+      <form className="toolbar workspace-search" role="search" onSubmit={onSearch}>
         <div className="field">
           <label htmlFor="lib-q">Szukaj we wpisach</label>
-          <input id="lib-q" type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="tytuł, opis lub notatka" />
+          <div className="input-icon">
+            <Icon name="search" size={17} />
+            <input id="lib-q" type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="tytuł, opis lub notatka" />
+          </div>
         </div>
-        <button type="submit" className="btn">Szukaj</button>
+        <button type="submit" className="btn btn-glass">Szukaj</button>
         {filtered && (
           <Link href="/biblioteka" className="btn btn-ghost">
+            <Icon name="x" size={15} />
             Wyczyść filtry
           </Link>
         )}
@@ -88,21 +95,22 @@ export function LibraryView() {
 
       {current?.tags && current.tags.length > 0 && (
         <div className="tag-filter" role="group" aria-label="Filtr tagów">
+          <Icon name="tag" size={16} className="tag-filter-icon" />
           {current.tags.map((t) => (
             <Link
               key={t.name}
               href={href(q, tag === t.name ? "" : t.name)}
-              className="btn btn-chip"
+              className="pill"
               aria-pressed={tag === t.name}
               role="button"
             >
-              #{t.name} <span className="small">({t.count})</span>
+              #{t.name} <span className="pill-count">({t.count})</span>
             </Link>
           ))}
         </div>
       )}
 
-      {!current && <p role="status">Ładowanie biblioteki…</p>}
+      {!current && <p className="loading-line" role="status">Ładowanie biblioteki…</p>}
       {current?.error && (
         <div className="notice notice-error" role="alert">
           <p>{current.error}</p>
@@ -120,8 +128,14 @@ export function LibraryView() {
               <h2>Twoja biblioteka jest pusta</h2>
               <p>Wyszukaj zdjęcie i kliknij „Zapisz w bibliotece” albo utwórz wpis z lokalnie zapisanych zdjęć.</p>
               <div className="actions" style={{ justifyContent: "center" }}>
-                <Link href="/" className="btn">Przejdź do wyszukiwarki</Link>
-                <Link href="/biblioteka/nowy" className="btn btn-primary">Utwórz wpis</Link>
+                <Link href="/" className="btn btn-glass">
+                  <Icon name="search" size={16} />
+                  Przejdź do wyszukiwarki
+                </Link>
+                <Link href="/biblioteka/nowy" className="btn btn-primary">
+                  <Icon name="plus" size={16} />
+                  Utwórz wpis
+                </Link>
               </div>
             </>
           )}
@@ -129,14 +143,16 @@ export function LibraryView() {
       )}
       {current?.list && current.list.items.length > 0 && (
         <>
-          <p className="small">Wpisów: {current.list.total}</p>
+          <p className="list-count">Wpisów: <strong>{current.list.total}</strong></p>
           <ul className="entry-list" data-testid="entry-list">
             {current.list.items.map((e) => (
               <li key={e.id} className="entry-row" data-testid="entry-row">
-                <LazyImage src={api.url(e.image.thumb_url)} alt={e.image.title} />
-                <div style={{ minWidth: 0 }}>
+                <div className="entry-media">
+                  <LazyImage src={api.url(e.image.thumb_url)} alt={e.image.title} />
+                </div>
+                <div className="entry-body">
                   <h2>
-                    <Link href={`/biblioteka/${e.id}`}>{e.title}</Link>
+                    <Link href={`/biblioteka/${e.id}`} className="entry-link">{e.title}</Link>
                   </h2>
                   {e.description && <p>{e.description}</p>}
                   {e.tags.length > 0 && (
@@ -146,7 +162,7 @@ export function LibraryView() {
                       ))}
                     </ul>
                   )}
-                  <span className="small">Zmieniono: {formatDateTime(e.updated_at)}</span>
+                  <span className="entry-date">Zmieniono: {formatDateTime(e.updated_at)}</span>
                 </div>
               </li>
             ))}

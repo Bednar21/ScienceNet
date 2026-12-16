@@ -10,7 +10,7 @@ export function BackButton({ fallback, label }: { fallback: string; label: strin
   return (
     <button
       type="button"
-      className="btn btn-ghost btn-small"
+      className="btn btn-ghost btn-small btn-back"
       onClick={() => {
         if (canGoBackInApp()) router.back();
         else router.push(fallback === "/" ? (lastSearch() ?? "/") : fallback);

@@ -87,7 +87,7 @@ test("tworzenie wpisu z poziomu biblioteki z wyborem zdjęcia, wyszukiwanie i fi
   await page.getByRole("link", { name: "Moja biblioteka" }).click();
   const docs = trackDocuments(page);
   for (const [t, tags] of [["Mgławica — obserwacje", "hubble, mgławice"], ["Teleskop — historia", "hubble"]] as const) {
-    await page.getByRole("link", { name: "+ Nowy wpis" }).click();
+    await page.getByRole("link", { name: "Nowy wpis", exact: true }).click();
     await expect(page).toHaveURL(/\/biblioteka\/nowy$/);
     await expect(page.getByText("Nie wybrano zdjęcia.")).toBeVisible();
     await page.getByLabel("Szukaj wśród zdjęć zapisanych lokalnie").fill("hubble");

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
@@ -7,12 +8,16 @@ import { SiteHeader } from "@/components/SiteHeader";
 
 import "./globals.css";
 
+// Fonty pobierane raz podczas kompilacji i serwowane lokalnie przez Next.js (bez żądań do Google w przeglądarce).
+const sans = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font-mono", display: "swap" });
+
 export const metadata: Metadata = {
   title: { default: "ScienceNet — portal zdjęć naukowych", template: "%s · ScienceNet" },
   description: "Wyszukiwarka zdjęć NASA Image and Video Library z własną biblioteką badawczą.",
 };
 
-export const viewport: Viewport = { themeColor: "#0b1020", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#05070d", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Adres API czytany w czasie działania (nie podczas kompilacji), dzięki czemu
@@ -20,8 +25,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await connection();
   const apiBase = process.env.SCIENCENET_API_BASE ?? "http://127.0.0.1:8000";
   return (
-    <html lang="pl">
+    <html lang="pl" className={`${sans.variable} ${mono.variable}`}>
       <body>
+        <div className="space-backdrop" aria-hidden="true" />
         <a href="#tresc" className="skip-link">
           Przejdź do treści
         </a>
@@ -31,11 +37,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
           </main>
           <footer className="site-footer">
-            <p>
-              Zdjęcia i metadane: <a href="https://images.nasa.gov" target="_blank" rel="noopener noreferrer">NASA Image and Video Library</a>.
-              {" "}ScienceNet to lokalny projekt edukacyjny, niepowiązany z NASA. Prawa i podpisy autorów
-              pozostają zgodne z opisem źródłowym każdego zdjęcia.
-            </p>
+            <div className="site-footer-inner">
+              <p>
+                Zdjęcia i metadane:{" "}
+                <a href="https://images.nasa.gov" target="_blank" rel="noopener noreferrer">NASA Image and Video Library</a>.
+                {" "}ScienceNet to lokalny projekt edukacyjny, niepowiązany z NASA. Prawa i podpisy autorów
+                pozostają zgodne z opisem źródłowym każdego zdjęcia.
+              </p>
+              <p className="footer-stack">FastAPI · SQLite · Next.js</p>
+            </div>
           </footer>
         </ApiProvider>
       </body>

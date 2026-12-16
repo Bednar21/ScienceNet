@@ -6,6 +6,7 @@ import { useEffect } from "react";
 
 import { markNavigation } from "@/lib/navigation";
 
+import { Icon } from "./Icons";
 import { LogoMark } from "./Logo";
 
 export function SiteHeader() {
@@ -27,11 +28,13 @@ export function SiteHeader() {
           <ul className="nav-list">
             <li>
               <Link href="/" className="nav-link" aria-current={!isLibrary ? "page" : undefined}>
+                <Icon name="search" size={16} />
                 Wyszukiwarka
               </Link>
             </li>
             <li>
               <Link href="/biblioteka" className="nav-link" aria-current={isLibrary ? "page" : undefined}>
+                <Icon name="library" size={16} />
                 Moja biblioteka
               </Link>
             </li>

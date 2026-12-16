@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, errorMessage, isAbort, type Entry, type EntryInput, type ImageOut } from "@/lib/api";
 
 import { useApi } from "./ApiProvider";
+import { Icon } from "./Icons";
 import { LazyImage } from "./LazyImage";
 
 export const LIMITS = { title: 200, text: 5000, tag: 40, tags: 20 };
@@ -95,24 +96,24 @@ export function EntryForm({ initial, initialImage, submitLabel, onSubmit, onCanc
         </div>
       )}
       <div className="form-grid">
-        <div style={{ display: "grid", gap: 16 }}>
+        <div className="form-fields">
           <div className="field">
             <label htmlFor="title">Tytuł wpisu *</label>
             <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.title + 50}
               required {...inv("title")} />
-            <span className="field-hint">{title.trim().length}/{LIMITS.title}</span>
+            <span className="field-hint field-count">{title.trim().length}/{LIMITS.title}</span>
             {err("title")}
           </div>
           <div className="field">
             <label htmlFor="description">Opis</label>
             <textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} {...inv("description")} />
-            <span className="field-hint">{description.length}/{LIMITS.text}</span>
+            <span className="field-hint field-count">{description.length}/{LIMITS.text}</span>
             {err("description")}
           </div>
           <div className="field">
             <label htmlFor="note">Notatka badawcza</label>
             <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} {...inv("note")} />
-            <span className="field-hint">{note.length}/{LIMITS.text}</span>
+            <span className="field-hint field-count">{note.length}/{LIMITS.text}</span>
             {err("note")}
           </div>
           <div className="field">
@@ -123,19 +124,20 @@ export function EntryForm({ initial, initialImage, submitLabel, onSubmit, onCanc
           </div>
         </div>
         <div className="picked-image">
-          <span className="field-label" id="image-label" style={{ fontWeight: 600, color: "var(--text-2)" }}>Zdjęcie *</span>
+          <span className="field-label" id="image-label">Zdjęcie *</span>
           {image ? (
             <>
               <LazyImage src={api.url(image.thumb_url)} alt={image.title} lazy={false} testId="picked-image" />
-              <span className="small" style={{ overflowWrap: "anywhere" }}>
+              <span className="picked-caption">
                 {image.title} <code>({image.nasa_id})</code>
               </span>
             </>
           ) : (
-            <span className="small">Nie wybrano zdjęcia.</span>
+            <span className="picked-empty"><Icon name="image" size={22} />Nie wybrano zdjęcia.</span>
           )}
           {err("image_id")}
-          <button type="button" className="btn btn-small" onClick={() => setPicking((p) => !p)} aria-expanded={picking} aria-controls="picker">
+          <button type="button" className="btn btn-glass btn-small" onClick={() => setPicking((p) => !p)} aria-expanded={picking} aria-controls="picker">
+            <Icon name="image" size={15} />
             {picking ? "Ukryj wybór zdjęcia" : image ? "Zmień zdjęcie" : "Wybierz zdjęcie"}
           </button>
         </div>
@@ -151,8 +153,9 @@ export function EntryForm({ initial, initialImage, submitLabel, onSubmit, onCanc
           }}
         />
       )}
-      <div className="actions">
+      <div className="actions form-actions">
         <button type="submit" className="btn btn-primary" disabled={saving}>
+          <Icon name="bookmark" size={16} />
           {saving ? "Zapisywanie…" : submitLabel}
         </button>
         <button type="button" className="btn" onClick={onCancel} disabled={saving}>
@@ -183,15 +186,18 @@ function ImagePicker({ selectedId, onPick }: { selectedId: number | null; onPick
   const current = state?.query === query ? state : null;
   return (
     <section id="picker" className="picker" aria-label="Wybór zdjęcia z lokalnych wyników">
-      <div className="toolbar" style={{ marginBottom: 0 }}>
+      <div className="toolbar toolbar-tight">
         <div className="field">
           <label htmlFor="picker-q">Szukaj wśród zdjęć zapisanych lokalnie</label>
           <input id="picker-q" value={q} onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setQuery(q); } }} placeholder="tytuł lub NASA ID" />
         </div>
-        <button type="button" className="btn" onClick={() => setQuery(q)}>Filtruj</button>
+        <button type="button" className="btn btn-glass" onClick={() => setQuery(q)}>
+          <Icon name="filter" size={15} />
+          Filtruj
+        </button>
       </div>
-      {!current && <p className="small" role="status">Ładowanie zdjęć…</p>}
+      {!current && <p className="small loading-line" role="status">Ładowanie zdjęć…</p>}
       {current?.error && <p className="field-error" role="alert">{current.error}</p>}
       {current?.items && current.items.length === 0 && (
         <p className="small">Brak zdjęć w lokalnej bazie{query ? " dla tego filtra" : ""}. Najpierw wyszukaj coś w wyszukiwarce.</p>

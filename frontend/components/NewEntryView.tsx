@@ -38,9 +38,14 @@ export function NewEntryView() {
 
   return (
     <>
-      <h1>Nowy wpis w bibliotece</h1>
-      <p className="small">Wpis jest Twoją notatką — oryginalne metadane NASA pozostają osobno i nie są zmieniane.</p>
-      {!ready && <p role="status">Ładowanie zdjęcia…</p>}
+      <div className="page-head">
+        <div>
+          <p className="kicker">Biblioteka badawcza · nowy wpis</p>
+          <h1>Nowy wpis w bibliotece</h1>
+          <p className="page-sub">Wpis jest Twoją notatką — oryginalne metadane NASA pozostają osobno i nie są zmieniane.</p>
+        </div>
+      </div>
+      {!ready && <p className="loading-line" role="status">Ładowanie zdjęcia…</p>}
       {state?.error && (
         <div className="notice notice-error" role="alert">
           Nie udało się wczytać wskazanego zdjęcia: {state.error} Wybierz zdjęcie z listy poniżej.

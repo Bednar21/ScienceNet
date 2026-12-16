@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { thumbQueue, type Ticket } from "@/lib/imageQueue";
 
+import { Icon } from "./Icons";
+
 type Phase = "idle" | "queued" | "loading" | "loaded" | "error";
 
 interface Props {
@@ -116,9 +118,11 @@ export function LazyImage({ src, alt, lazy = true, aspectRatio = "4 / 3", classN
       )}
       {phase === "error" && (
         <div className="image-error" role="group" aria-label="Błąd obrazu">
+          <Icon name="image" size={22} className="image-error-icon" />
           <span>Obraz niedostępny</span>
           {allowRetry && (
-            <button type="button" className="btn btn-small" onClick={retry} aria-label={`Ponów wczytanie obrazu: ${alt}`}>
+            <button type="button" className="btn btn-glass btn-small" onClick={retry} aria-label={`Ponów wczytanie obrazu: ${alt}`}>
+              <Icon name="refresh" size={14} />
               Ponów
             </button>
           )}

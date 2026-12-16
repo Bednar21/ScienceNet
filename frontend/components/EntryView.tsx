@@ -9,6 +9,7 @@ import { clearFlash, peekFlash, setFlash } from "@/lib/flash";
 
 import { useApi } from "./ApiProvider";
 import { EntryForm } from "./EntryForm";
+import { Icon } from "./Icons";
 import { LazyImage } from "./LazyImage";
 
 export function EntryView({ id }: { id: number }) {
@@ -68,7 +69,7 @@ export function EntryView({ id }: { id: number }) {
           ← Moja biblioteka
         </Link>
       </div>
-      {!current && <p role="status">Ładowanie wpisu…</p>}
+      {!current && <p className="loading-line" role="status">Ładowanie wpisu…</p>}
       {current?.error && (
         <div className="notice notice-error" role="alert">
           <h1>{current.status === 404 ? "Nie znaleziono wpisu" : "Błąd"}</h1>
@@ -83,7 +84,12 @@ export function EntryView({ id }: { id: number }) {
       )}
       {entry && editing && (
         <>
-          <h1>Edycja wpisu</h1>
+          <div className="page-head">
+            <div>
+              <p className="kicker">Biblioteka badawcza · edycja</p>
+              <h1>Edycja wpisu</h1>
+            </div>
+          </div>
           <EntryForm initial={entry} submitLabel="Zapisz zmiany" onSubmit={save} onCancel={() => setEditing(false)} />
         </>
       )}
@@ -93,7 +99,8 @@ export function EntryView({ id }: { id: number }) {
             <LazyImage src={api.url(entry.image.preview_url)} alt={entry.image.title} lazy={false} fit="contain" testId="preview" />
           </div>
           <div className="detail-info">
-            <h1 id="tytul-wpisu" ref={headingRef} tabIndex={-1}>
+            <p className="kicker">Wpis badawczy</p>
+            <h1 id="tytul-wpisu" className="detail-title" ref={headingRef} tabIndex={-1}>
               {entry.title}
             </h1>
             {entry.tags.length > 0 && (
@@ -103,45 +110,46 @@ export function EntryView({ id }: { id: number }) {
                 ))}
               </ul>
             )}
+            <dl className="meta-grid meta-grid-dates">
+              <div><dt>Utworzono</dt><dd>{formatDateTime(entry.created_at)}</dd></div>
+              <div><dt>Zmieniono</dt><dd>{formatDateTime(entry.updated_at)}</dd></div>
+            </dl>
             {entry.description && (
               <>
-                <h2>Opis</h2>
+                <h2 className="section-label">Opis</h2>
                 <p className="description">{entry.description}</p>
               </>
             )}
             {entry.note && (
               <>
-                <h2>Notatka badawcza</h2>
-                <p className="description">{entry.note}</p>
+                <h2 className="section-label">Notatka badawcza</h2>
+                <p className="description description-note">{entry.note}</p>
               </>
             )}
-            <dl className="meta-list">
-              <dt>Utworzono</dt>
-              <dd>{formatDateTime(entry.created_at)}</dd>
-              <dt>Zmieniono</dt>
-              <dd>{formatDateTime(entry.updated_at)}</dd>
-            </dl>
-            <h2>Źródło (NASA)</h2>
-            <dl className="meta-list">
-              <dt>Zdjęcie</dt>
-              <dd>
-                <Link href={`/zdjecie/${entry.image.id}`}>{entry.image.title}</Link>
-              </dd>
-              <dt>NASA ID</dt>
-              <dd><code>{entry.image.nasa_id}</code></dd>
-              {entry.image.date_created && (<><dt>Data</dt><dd>{formatNasaDate(entry.image.date_created)}</dd></>)}
-              {entry.image.center && (<><dt>Centrum</dt><dd>{entry.image.center}</dd></>)}
-              {entry.image.photographer && (<><dt>Autor</dt><dd>{entry.image.photographer}</dd></>)}
-              <dt>Oryginał</dt>
-              <dd>
-                <a href={entry.image.nasa_url} target="_blank" rel="noopener noreferrer">images.nasa.gov ↗</a>
-              </dd>
+            <h2 className="section-label">Źródło (NASA)</h2>
+            <dl className="meta-grid">
+              <div className="meta-wide">
+                <dt>Zdjęcie</dt>
+                <dd><Link href={`/zdjecie/${entry.image.id}`}>{entry.image.title}</Link></dd>
+              </div>
+              <div><dt>NASA ID</dt><dd><code>{entry.image.nasa_id}</code></dd></div>
+              {entry.image.date_created && (<div><dt>Data</dt><dd>{formatNasaDate(entry.image.date_created)}</dd></div>)}
+              {entry.image.center && (<div><dt>Centrum</dt><dd>{entry.image.center}</dd></div>)}
+              {entry.image.photographer && (<div><dt>Autor</dt><dd>{entry.image.photographer}</dd></div>)}
+              <div>
+                <dt>Oryginał</dt>
+                <dd>
+                  <a href={entry.image.nasa_url} target="_blank" rel="noopener noreferrer">images.nasa.gov ↗</a>
+                </dd>
+              </div>
             </dl>
             <div className="actions">
               <button type="button" className="btn btn-primary" onClick={() => { setMessage(null); setEditing(true); }}>
+                <Icon name="pencil" size={16} />
                 Edytuj
               </button>
-              <button type="button" className="btn btn-danger" onClick={() => { setDeleteError(null); dialogRef.current?.showModal(); }}>
+              <button type="button" className="btn btn-danger-ghost" onClick={() => { setDeleteError(null); dialogRef.current?.showModal(); }}>
+                <Icon name="trash" size={16} />
                 Usuń
               </button>
             </div>
@@ -149,6 +157,7 @@ export function EntryView({ id }: { id: number }) {
         </article>
       )}
       <dialog ref={dialogRef} className="confirm" aria-labelledby="dlg-title" aria-describedby="dlg-desc">
+        <div className="dialog-icon" aria-hidden="true"><Icon name="trash" size={22} /></div>
         <h2 id="dlg-title">Usunąć wpis?</h2>
         <p id="dlg-desc">
           Czy na pewno trwale usunąć wpis „{entry?.title}”? Zdjęcie NASA i zapisane wyniki wyszukiwania pozostaną w bazie.
@@ -156,6 +165,7 @@ export function EntryView({ id }: { id: number }) {
         {deleteError && <p className="field-error" role="alert">{deleteError}</p>}
         <div className="actions">
           <button type="button" className="btn btn-danger" onClick={confirmDelete} disabled={deleting}>
+            <Icon name="trash" size={16} />
             {deleting ? "Usuwanie…" : "Usuń trwale"}
           </button>
           <button type="button" className="btn" onClick={() => dialogRef.current?.close()} autoFocus disabled={deleting}>

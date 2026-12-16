@@ -9,6 +9,7 @@ import { DEFAULT_LIMIT, LIMIT_OPTIONS, thumbQueue } from "@/lib/imageQueue";
 import { clearScroll, restoreScroll, useScrollMemory } from "@/lib/scrollMemory";
 
 import { useApi } from "./ApiProvider";
+import { Icon } from "./Icons";
 import { ImageCard } from "./ImageCard";
 
 const EXAMPLES = ["Mars", "Apollo 11", "Hubble", "Jupiter"];
@@ -156,13 +157,27 @@ export function SearchView() {
     go({ q, ys: url.ys, ye: url.ye, page: 1 });
   };
 
+  // Skrót klawiszowy „/” — fokus na polu wyszukiwania (poza polami formularzy).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      e.preventDefault();
+      document.getElementById("q")?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const data = current?.data;
   const pageHref = (page: number) => buildSearchHref({ ...url, page });
 
   return (
     <>
       <section className={urlKey ? "hero hero-compact" : "hero"} aria-labelledby="naglowek">
-        <h1 id="naglowek">Przeszukuj archiwum zdjęć NASA</h1>
+        {!urlKey && <p className="kicker">NASA Image and Video Library · archiwum fotografii</p>}
+        <h1 id="naglowek" className="hero-title">Przeszukuj archiwum zdjęć NASA</h1>
         {!urlKey && (
           <p className="lead">
             Wyszukaj zdjęcia z NASA Image and Video Library, obejrzyj szczegóły i zapisuj własne notatki badawcze
@@ -171,10 +186,16 @@ export function SearchView() {
         )}
       </section>
 
-      <form className="search-panel" role="search" onSubmit={onSubmit} noValidate aria-describedby="wskazowka">
-        <div className="search-row">
-          <div className="field">
-            <label htmlFor="q">Fraza wyszukiwania</label>
+      <form className="command" role="search" onSubmit={onSubmit} noValidate aria-describedby="wskazowka">
+        <div className="command-head">
+          <label htmlFor="q" className="command-label">Fraza wyszukiwania</label>
+          <span className="command-shortcut" aria-hidden="true">
+            skrót <kbd>/</kbd>
+          </span>
+        </div>
+        <div className="command-row">
+          <div className="command-input">
+            <Icon name="search" size={20} className="command-input-icon" />
             <input
               id="q"
               name="q"
@@ -189,40 +210,47 @@ export function SearchView() {
               aria-describedby={formError ? "blad-formularza" : undefined}
             />
           </div>
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary btn-search">
+            <Icon name="search" size={18} />
             Szukaj
           </button>
         </div>
-        <div className="filters">
-          <div className="field">
-            <label htmlFor="ys">Rok od</label>
-            <input id="ys" inputMode="numeric" type="number" min={MIN_YEAR} max={MAX_YEAR} value={ysInput}
-              onChange={(e) => setYsInput(e.target.value)} placeholder="np. 1969" />
+
+        <div className="command-foot">
+          <div className="filters" role="group" aria-label="Zakres lat">
+            <Icon name="calendar" size={16} className="filters-icon" />
+            <div className="field field-inline">
+              <label htmlFor="ys">Rok od</label>
+              <input id="ys" inputMode="numeric" type="number" min={MIN_YEAR} max={MAX_YEAR} value={ysInput}
+                onChange={(e) => setYsInput(e.target.value)} placeholder="np. 1969" />
+            </div>
+            <span className="filters-dash" aria-hidden="true">—</span>
+            <div className="field field-inline">
+              <label htmlFor="ye">Rok do</label>
+              <input id="ye" inputMode="numeric" type="number" min={MIN_YEAR} max={MAX_YEAR} value={yeInput}
+                onChange={(e) => setYeInput(e.target.value)} placeholder="np. 2024" />
+            </div>
+            {(ysInput || yeInput) && (
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => { setYsInput(""); setYeInput(""); }}>
+                Wyczyść lata
+              </button>
+            )}
           </div>
-          <div className="field">
-            <label htmlFor="ye">Rok do</label>
-            <input id="ye" inputMode="numeric" type="number" min={MIN_YEAR} max={MAX_YEAR} value={yeInput}
-              onChange={(e) => setYeInput(e.target.value)} placeholder="np. 2024" />
+          <div className="examples">
+            <span className="examples-label" id="przyklady">Przykłady:</span>
+            {EXAMPLES.map((ex) => (
+              <button key={ex} type="button" className="pill" onClick={() => onExample(ex)} aria-describedby="przyklady">
+                {ex}
+              </button>
+            ))}
           </div>
-          {(ysInput || yeInput) && (
-            <button type="button" className="btn btn-ghost btn-small" onClick={() => { setYsInput(""); setYeInput(""); }}>
-              Wyczyść lata
-            </button>
-          )}
         </div>
+
         {formError && (
-          <p id="blad-formularza" className="field-error" role="alert">
+          <p id="blad-formularza" className="field-error command-error" role="alert">
             {formError}
           </p>
         )}
-        <div className="examples">
-          <span className="examples-label" id="przyklady">Przykłady:</span>
-          {EXAMPLES.map((ex) => (
-            <button key={ex} type="button" className="btn btn-chip" onClick={() => onExample(ex)} aria-describedby="przyklady">
-              {ex}
-            </button>
-          ))}
-        </div>
         <p className="hint" id="wskazowka">
           Wskazówka: opisy w archiwum NASA są po angielsku, więc angielskie frazy dają najlepsze wyniki
           (np. „moon landing” zamiast „lądowanie na Księżycu”).
@@ -234,22 +262,46 @@ export function SearchView() {
       </div>
 
       {urlKey && (
-        <section aria-labelledby="wyniki-naglowek" aria-busy={loading}>
+        <section className="results" aria-labelledby="wyniki-naglowek" aria-busy={loading}>
           <h2 id="wyniki-naglowek" className="visually-hidden">
             Wyniki wyszukiwania
           </h2>
+
+          {loading && (
+            <div className="telemetry telemetry-pending" aria-hidden="true">
+              <span className="status-dot status-dot-live" />
+              <span className="telemetry-status">Wyszukiwanie — oczekiwanie na odpowiedź API ScienceNet…</span>
+            </div>
+          )}
+
           {data && (
-            <div className="result-bar" data-testid="result-bar">
-              <div>
-                <span className={`source-badge source-${data.source}`} data-testid="source" data-source={data.source}>
-                  {data.source === "nasa" ? "Źródło wyników — NASA API" : "Źródło wyników — lokalna baza"}
-                </span>
-              </div>
-              <div className="result-meta">
-                Pobrano z NASA: <time dateTime={data.cached_at}>{formatDateTime(data.cached_at)}</time>
-                {" · "}trafień: {data.total_hits.toLocaleString("pl-PL")}
-                {" · "}odpowiedź API: {current?.data ? current.ms : 0} ms
-              </div>
+            <div className="telemetry" data-testid="result-bar">
+              <span className={`source-badge source-${data.source}`} data-testid="source" data-source={data.source}>
+                {data.source === "nasa" ? "Źródło wyników — NASA API" : "Źródło wyników — lokalna baza"}
+              </span>
+              <dl className="telemetry-stats">
+                <div>
+                  <dt>Pobrano z NASA:</dt>
+                  <dd><time dateTime={data.cached_at}>{formatDateTime(data.cached_at)}</time></dd>
+                </div>
+                <div>
+                  <dt>Trafień:</dt>
+                  <dd>{data.total_hits.toLocaleString("pl-PL")}</dd>
+                </div>
+                <div>
+                  <dt>Strona:</dt>
+                  <dd>{data.page} / {data.total_pages.toLocaleString("pl-PL")}</dd>
+                </div>
+                <div>
+                  <dt>Na stronie:</dt>
+                  <dd>{data.items.length}</dd>
+                </div>
+                <div title="Czas od wysłania żądania do otrzymania odpowiedzi, mierzony w przeglądarce">
+                  <dt>Odpowiedź API:</dt>
+                  <dd>{current?.data ? current.ms : 0} ms</dd>
+                </div>
+                <QueueTelemetry />
+              </dl>
               <div className="queue-setting">
                 <label htmlFor="limit">Równoległe miniatury:</label>
                 <select id="limit" value={limit} onChange={(e) => thumbQueue.setLimit(Number(e.target.value))}>
@@ -265,14 +317,15 @@ export function SearchView() {
           )}
 
           {loading && (
-            <ul className="gallery" aria-hidden="true" style={{ marginTop: 22 }}>
+            <ul className="gallery" aria-hidden="true">
               {Array.from({ length: 8 }, (_, i) => (
-                <li key={i} className="card">
+                <li key={i} className="card card-skeleton">
                   <div className="lazy-image" style={{ aspectRatio: "4 / 3" }}>
                     <div className="skeleton" />
                   </div>
                   <div className="card-body">
-                    <p className="card-title">&nbsp;</p>
+                    <span className="skeleton-line" />
+                    <span className="skeleton-line skeleton-line-short" />
                   </div>
                 </li>
               ))}
@@ -284,6 +337,7 @@ export function SearchView() {
               <h2>Nie udało się wyszukać</h2>
               <p>{current.error}</p>
               <button type="button" className="btn" onClick={() => setNonce((n) => n + 1)}>
+                <Icon name="refresh" size={16} />
                 Spróbuj ponownie
               </button>
             </div>
@@ -338,5 +392,33 @@ export function SearchView() {
         </section>
       )}
     </>
+  );
+}
+
+function useQueueStats(): { active: number; waiting: number } {
+  const snap = useSyncExternalStore(
+    (cb) => thumbQueue.subscribe(cb),
+    () => {
+      const s = thumbQueue.stats();
+      return `${s.active}|${s.waiting}`;
+    },
+    () => "0|0",
+  );
+  const [active, waiting] = snap.split("|").map(Number);
+  return { active: active ?? 0, waiting: waiting ?? 0 };
+}
+
+/** Rzeczywisty stan kolejki miniatur: ile pobiera się teraz, ile czeka na miejsce. */
+function QueueTelemetry() {
+  const { active, waiting } = useQueueStats();
+  const busy = active > 0 || waiting > 0;
+  return (
+    <div>
+      <dt>Miniatury:</dt>
+      <dd className="queue-live">
+        <span className={`status-dot${busy ? " status-dot-live" : " status-dot-idle"}`} aria-hidden="true" />
+        {busy ? `pobieranie ${active} · w kolejce ${waiting}` : "bezczynne"}
+      </dd>
+    </div>
   );
 }
