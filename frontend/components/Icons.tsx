@@ -64,6 +64,13 @@ const PATHS = {
       <circle cx="8" cy="8" r="1.3" />
     </>
   ),
+  translate: (
+    <>
+      <path d="M4 5h9M8.5 3v2M6 5c.6 3.4 2.9 6.3 6 7.6" />
+      <path d="M11 5c-.6 3.5-3 6.5-6.5 8" />
+      <path d="m12 21 4-9 4 9M13.4 18h5.2" />
+    </>
+  ),
   arrowLeft: <path d="M19 12H5m6-6-6 6 6 6" />,
   arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
   telescope: (

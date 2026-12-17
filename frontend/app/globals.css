@@ -445,6 +445,17 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .section-label { font-family: var(--font-mono-stack); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); margin: 22px 0 10px; }
 .description { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); font-size: 0.94rem; line-height: 1.7; max-height: 22em; overflow: auto; padding-right: 8px; margin: 0; }
 .description-note { border-left: 2px solid rgba(34, 211, 238, 0.5); padding-left: 14px; color: var(--text-soft); }
+/* Opis źródłowy NASA z przełącznikiem języka (oryginał EN ⇄ tłumaczenie PL). */
+.source-desc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 10px; }
+.source-desc-head .section-label { margin: 0; }
+.lang-badge { font-family: var(--font-mono-stack); font-size: 0.68rem; letter-spacing: 0.06em; color: #a5f3fc; padding: 2px 8px; border-radius: 999px; background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.22); }
+.btn-translate { margin-left: auto; }
+.btn-translate[disabled] { cursor: progress; opacity: 0.75; }
+.btn-chip { font-family: var(--font-mono-stack); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--text-3); padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); }
+.description-swap { animation: rise-in 0.35s ease both; }
+.translate-note { margin: 8px 0 0; color: var(--text-3); font-size: 0.78rem; }
+.translate-note:empty { margin: 0; }
+.translate-error { margin-top: 10px; }
 .tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 14px; }
 .tag, .keyword { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; overflow-wrap: anywhere; }
 .tag { font-family: var(--font-mono-stack); color: #a5f3fc; background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.22); }

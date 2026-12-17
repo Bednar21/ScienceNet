@@ -9,6 +9,7 @@ import { useApi } from "./ApiProvider";
 import { BackButton } from "./BackButton";
 import { Icon } from "./Icons";
 import { LazyImage } from "./LazyImage";
+import { SourceDescription } from "./SourceDescription";
 
 type State = { id: number; image?: ImageOut; error?: string; status?: number };
 
@@ -82,13 +83,7 @@ export function ImageDetail({ id }: { id: number }) {
                 </ul>
               </>
             )}
-            {img.description && (
-              <>
-                <h2 className="section-label">Opis źródłowy</h2>
-                {/* Opis z NASA renderowany wyłącznie jako tekst (bez interpretacji HTML). */}
-                <p className="description" lang="en">{img.description}</p>
-              </>
-            )}
+            {img.description && <SourceDescription key={img.id} imageId={img.id} text={img.description} />}
             <div className="actions">
               <Link href={`/biblioteka/nowy?image=${img.id}`} className="btn btn-primary">
                 <Icon name="bookmark" size={17} />

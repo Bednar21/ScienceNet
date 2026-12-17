@@ -35,6 +35,18 @@ export interface SearchResponse {
   cached_at: string;
 }
 
+export type TranslationLang = "pl";
+
+export interface TranslationOut {
+  image_id: number;
+  source_lang: string;
+  target_lang: TranslationLang;
+  text: string;
+  provider: string;
+  source: "translator" | "database";
+  translated_at: string;
+}
+
 export interface ImageList {
   items: ImageOut[];
   total: number;
@@ -150,6 +162,11 @@ export class ApiClient {
 
   image(id: number, signal?: AbortSignal): Promise<ImageOut> {
     return this.request<ImageOut>(`/api/images/${id}`, { signal });
+  }
+
+  /** Maszynowe tłumaczenie opisu źródłowego NASA (backend pamięta je w SQLite). */
+  translation(id: number, lang: TranslationLang, signal?: AbortSignal): Promise<TranslationOut> {
+    return this.request<TranslationOut>(`/api/images/${id}/translation?lang=${lang}`, { signal });
   }
 
   images(q: string, limit = 24, offset = 0, signal?: AbortSignal): Promise<ImageList> {
