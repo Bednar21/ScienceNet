@@ -23,10 +23,13 @@ from ..schemas import (
     ImageOut,
     SearchResponse,
     TagCount,
+    TranslationLang,
+    TranslationOut,
     Variant,
 )
 from ..services.image_service import ImageService
 from ..services.search_service import SearchService, build_params
+from ..services.translation_service import TranslationService
 
 router = APIRouter()
 
@@ -44,6 +47,10 @@ def get_search(request: Request) -> SearchService:
 
 def get_images(request: Request) -> ImageService:
     return request.app.state.image_service
+
+
+def get_translation(request: Request) -> TranslationService:
+    return request.app.state.translation_service
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -131,6 +138,21 @@ async def image_content(
     variant: Annotated[Variant, Query(description="thumb = miniatura, preview = większy podgląd")] = "thumb",
 ) -> FileResponse | StreamingResponse:
     return await service.content(image_id, variant)
+
+
+@router.get(
+    "/api/images/{image_id}/translation",
+    response_model=TranslationOut,
+    tags=["zdjęcia"],
+    summary="Opis źródłowy NASA przetłumaczony maszynowo (najpierw SQLite, potem serwis tłumaczeń)",
+    responses={404: ERR, 502: ERR, 503: ERR},
+)
+async def image_translation(
+    image_id: int,
+    service: Annotated[TranslationService, Depends(get_translation)],
+    lang: Annotated[TranslationLang, Query(description="Język docelowy tłumaczenia")] = "pl",
+) -> TranslationOut:
+    return await service.image_description(image_id, lang)
 
 
 # ------------------------------------------------------------------ entries

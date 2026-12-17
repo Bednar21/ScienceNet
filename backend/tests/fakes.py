@@ -172,3 +172,50 @@ def raise_exc(exc_type: type[Exception]):
     def make(request: httpx.Request) -> httpx.Response:
         raise exc_type("błąd testowy", request=request)
     return make
+
+
+TRANSLATE_HOST = "api.mymemory.translated.net"
+
+
+@dataclass
+class FakeTranslator:
+    """Kontrolowany „serwis tłumaczeń” (MyMemory) — wyłącznie dla testów.
+
+    Domyślnie zwraca tekst z przedrostkiem `prefix`; `behaviour` pozwala podać kolejne
+    odpowiedzi (błędy, limit dzienny), a `delay` spowalnia każdą odpowiedź."""
+
+    prefix: str = "PL: "
+    calls: Counter = field(default_factory=Counter)
+    queries: list[str] = field(default_factory=list)
+    requests: list[httpx.Request] = field(default_factory=list)
+    behaviour: list[Callable[[httpx.Request], httpx.Response]] = field(default_factory=list)
+    delay: float = 0.0
+    offline: bool = False
+
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self.handle)
+
+    async def handle(self, request: httpx.Request) -> httpx.Response:
+        if request.url.host != TRANSLATE_HOST or request.url.path != "/get":
+            self.calls["other"] += 1
+            return httpx.Response(599, text="nieoczekiwany adres w teście tłumaczeń")
+        self.calls["translate"] += 1
+        self.requests.append(request)
+        if self.offline:
+            raise httpx.ConnectError("brak sieci (test)", request=request)
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        q = request.url.params.get("q", "")
+        self.queries.append(q)
+        if self.behaviour:
+            return self.behaviour.pop(0)(request)
+        return httpx.Response(200, json=mymemory_payload(self.prefix + q))
+
+
+def mymemory_payload(text: str, status: int = 200, *, quota_finished: bool = False) -> dict:
+    return {
+        "responseData": {"translatedText": text, "match": 0.85},
+        "quotaFinished": quota_finished,
+        "responseDetails": "" if status == 200 else text,
+        "responseStatus": status,
+    }

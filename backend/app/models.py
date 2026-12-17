@@ -45,6 +45,24 @@ class Image(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utcnow)
 
 
+class Translation(Base):
+    """Tłumaczenie maszynowe tekstu źródłowego NASA (np. opisu zdjęcia).
+
+    Kluczem jest skrót SHA-256 oryginału i para języków: zmiana opisu w NASA oznacza
+    nowe tłumaczenie, a identyczne opisy różnych zdjęć dzielą jedno."""
+
+    __tablename__ = "translations"
+    __table_args__ = (UniqueConstraint("source_hash", "source_lang", "target_lang"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_lang: Mapped[str] = mapped_column(String(8), nullable=False)
+    target_lang: Mapped[str] = mapped_column(String(8), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    provider: Mapped[str] = mapped_column(String(40), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False, default=utcnow)
+
+
 class SearchPage(Base):
     """Jedna zapamiętana strona wyników NASA dla jednoznacznego klucza zapytania."""
 

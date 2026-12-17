@@ -14,7 +14,7 @@ from alembic.config import Config
 
 from app.config import Settings
 from app.main import create_app
-from tests.fakes import FakeNasa
+from tests.fakes import FakeNasa, FakeTranslator
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -24,6 +24,7 @@ def make_settings(data_dir: Path, **overrides) -> Settings:
         data_dir=data_dir,
         log_dir=data_dir / "logs",
         nasa_backoff_seconds=0.01,
+        translate_backoff_seconds=0.01,
         nasa_max_retries=2,
         frontend_origins="http://127.0.0.1:3000",
     )
@@ -53,11 +54,16 @@ def fake() -> FakeNasa:
     return FakeNasa()
 
 
+@pytest.fixture
+def translator() -> FakeTranslator:
+    return FakeTranslator()
+
+
 AppFactory = Callable[..., "asynccontextmanager[httpx.AsyncClient]"]
 
 
 @pytest.fixture
-def app_client(data_dir: Path, fake: FakeNasa):
+def app_client(data_dir: Path, fake: FakeNasa, translator: FakeTranslator):
     """Fabryka klientów: `async with app_client() as c:` — kolejne wywołanie z tą samą
     bazą symuluje restart backendu."""
 
@@ -66,7 +72,8 @@ def app_client(data_dir: Path, fake: FakeNasa):
     @asynccontextmanager
     async def factory(nasa: FakeNasa | None = None, **overrides) -> AsyncIterator[httpx.AsyncClient]:
         settings = make_settings(data_dir, **overrides)
-        app = create_app(settings, nasa_transport=(nasa or fake).transport(), log_to_file=False)
+        app = create_app(settings, nasa_transport=(nasa or fake).transport(),
+                         translate_transport=translator.transport(), log_to_file=False)
         async with app.router.lifespan_context(app):
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app), base_url="http://testserver"

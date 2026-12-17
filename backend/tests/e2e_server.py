@@ -10,6 +10,7 @@ Scenariusze (fraza -> zachowanie):
   wolne*    samo wyszukiwanie trwa 2 s (szybka zmiana zapytania / anulowanie)
   apollo 11, hubble, jupiter — po 12 wyników
   pozostałe — brak wyników
+Tłumacz opisów (MyMemory) to również atrapa: odpowiada po ~400 ms tekstem z przedrostkiem.
 """
 
 from __future__ import annotations
@@ -28,7 +29,15 @@ from alembic.config import Config
 
 from app.main import create_app
 from tests.conftest import make_settings
-from tests.fakes import ASSET_HOST, FakeNasa, TrackedStream, make_png, nasa_item, search_payload
+from tests.fakes import (
+    ASSET_HOST,
+    FakeNasa,
+    FakeTranslator,
+    TrackedStream,
+    make_png,
+    nasa_item,
+    search_payload,
+)
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -102,7 +111,9 @@ def main() -> None:
     command.upgrade(cfg, "head")
 
     fake = build_fake()
-    app = create_app(settings, nasa_transport=fake.transport(), log_to_file=False)
+    translator = FakeTranslator(prefix="Tłumaczenie testowe: ", delay=0.4)
+    app = create_app(settings, nasa_transport=fake.transport(),
+                     translate_transport=translator.transport(), log_to_file=False)
     print(f"[E2E] tymczasowa baza: {data_dir}", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
 

@@ -132,9 +132,10 @@ async def test_images_endpoints(app_client, fake):
 async def test_health_and_openapi(app_client):
     async with app_client() as c:
         h = (await c.get("/health")).json()
-        assert h == {"status": "ok", "database": "ok", "schema_revision": "0001_initial", "version": "1.0.0"}
+        assert h == {"status": "ok", "database": "ok", "schema_revision": "0002_translations", "version": "1.0.0"}
         spec = (await c.get("/openapi.json")).json()
-        for path in ["/api/search", "/api/entries", "/api/entries/{entry_id}", "/api/images/{image_id}/content"]:
+        for path in ["/api/search", "/api/entries", "/api/entries/{entry_id}", "/api/images/{image_id}/content",
+                     "/api/images/{image_id}/translation"]:
             assert path in spec["paths"]
         assert (await c.get("/docs")).status_code == 200
 

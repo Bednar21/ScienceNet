@@ -50,6 +50,23 @@ class Settings(BaseSettings):
     # --- Pamięć wyszukiwania ---
     empty_result_ttl_minutes: int = 15
 
+    # --- Tłumaczenie opisów źródłowych (MyMemory: darmowe, bez klucza i rejestracji) ---
+    # Do serwisu trafia wyłącznie publiczny tekst opisu NASA. Gotowe tłumaczenia są
+    # pamiętane w SQLite, więc każdy opis jest tłumaczony najwyżej raz.
+    translate_enabled: bool = True
+    translate_api_base: str = "https://api.mymemory.translated.net"
+    translate_timeout_seconds: float = 15.0
+    translate_max_retries: int = Field(default=2, ge=0, le=5)
+    translate_backoff_seconds: float = 0.5
+    # Opcjonalny adres e-mail podawany przez UŻYTKOWNIKA w .env: MyMemory podnosi wtedy
+    # dzienny limit z ok. 5 000 do ok. 50 000 znaków. Domyślnie pusty (nic nie jest wysyłane).
+    translate_email: str | None = None
+
+    @field_validator("translate_email", mode="before")
+    @classmethod
+    def _empty_email(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
     @field_validator("data_dir", "log_dir", mode="after")
     @classmethod
     def _absolute(cls, value: Path) -> Path:

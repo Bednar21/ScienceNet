@@ -23,6 +23,8 @@ from .errors import install_error_handlers
 from .nasa.client import NasaClient
 from .services.image_service import ImageService
 from .services.search_service import SearchService
+from .services.translation_service import TranslationService
+from .translation.client import TranslatorClient
 
 LOG_FORMAT = "%(asctime)s %(levelname)-7s %(name)s: %(message)s"
 
@@ -52,6 +54,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     nasa_transport: httpx.AsyncBaseTransport | None = None,
+    translate_transport: httpx.AsyncBaseTransport | None = None,
     log_to_file: bool = True,
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -71,6 +74,8 @@ def create_app(
         app.state.nasa = nasa
         app.state.search_service = SearchService(sessionmaker, nasa, settings)
         app.state.image_service = ImageService(sessionmaker, nasa, settings)
+        translator = TranslatorClient(settings, transport=translate_transport)
+        app.state.translation_service = TranslationService(sessionmaker, translator, settings)
         removed = app.state.image_service.cleanup_partials()
         log.info("ScienceNet API %s start: baza=%s obrazy=%s (usunięto %d plików .part)",
                  __version__, settings.database_path, settings.image_cache_dir, removed)
@@ -78,6 +83,7 @@ def create_app(
             yield
         finally:
             await nasa.aclose()
+            await translator.aclose()
             await engine.dispose()
             log.info("ScienceNet API zatrzymane")
 
@@ -86,7 +92,8 @@ def create_app(
         version=__version__,
         description=(
             "Lokalny portal naukowy: wyszukiwanie w NASA Image and Video Library z trwałą "
-            "pamięcią wyników w SQLite, strumieniowanie obrazów i biblioteka wpisów (CRUD). "
+            "pamięcią wyników w SQLite, strumieniowanie obrazów, tłumaczenie opisów na polski "
+            "(MyMemory, pamiętane w SQLite) i biblioteka wpisów (CRUD). "
             "Projekt edukacyjny — niepowiązany oficjalnie z NASA."
         ),
         lifespan=lifespan,

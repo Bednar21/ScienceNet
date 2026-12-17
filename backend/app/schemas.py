@@ -81,6 +81,21 @@ class ImageList(BaseModel):
     total: int
 
 
+TranslationLang = Literal["pl"]
+
+
+class TranslationOut(BaseModel):
+    image_id: int
+    source_lang: str = Field(description="Język oryginału NASA")
+    target_lang: TranslationLang
+    text: str = Field(description="Tłumaczenie maszynowe opisu (zwykły tekst)")
+    provider: str = Field(description="Serwis, który wykonał tłumaczenie")
+    source: Literal["translator", "database"] = Field(
+        description="translator = przetłumaczono teraz, database = z pamięci SQLite"
+    )
+    translated_at: datetime
+
+
 # ---------------- Biblioteka ----------------
 
 TITLE_MAX = 200

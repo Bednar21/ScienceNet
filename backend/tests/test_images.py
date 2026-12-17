@@ -20,7 +20,7 @@ import uvicorn
 
 from app.main import create_app
 from tests.conftest import db_exec, make_settings
-from tests.fakes import FakeNasa, TrackedStream, make_png, nasa_item, search_payload
+from tests.fakes import FakeNasa, FakeTranslator, TrackedStream, make_png, nasa_item, search_payload
 
 
 def _free_port() -> int:
@@ -75,7 +75,8 @@ def live(data_dir, fake):
     settings = make_settings(data_dir)
     migrate(settings)
     fake.add_page("mars", 1, 24, ["IMG-1", "IMG-2"], total=2)
-    app = create_app(settings, nasa_transport=fake.transport(), log_to_file=False)
+    app = create_app(settings, nasa_transport=fake.transport(),
+                     translate_transport=FakeTranslator().transport(), log_to_file=False)
     with LiveServer(app) as srv:
         with httpx.Client(base_url=srv.url, timeout=10) as c:
             items = c.get("/api/search", params={"q": "mars"}).json()["items"]
