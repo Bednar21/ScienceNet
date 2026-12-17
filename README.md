@@ -61,6 +61,22 @@ Ciemny motyw „aerospace” zbudowany wyłącznie na tym, co już jest w projek
 - **Skrót klawiszowy:** `/` przenosi fokus do pola wyszukiwania (poza polami formularzy).
 - Responsywność: 1 kolumna galerii na telefonie, 2 na tablecie, 3–4 na komputerze; `prefers-reduced-motion`
   wyłącza animacje, uniesienia i powiększenia.
+- **Tło „Cinematic Deep Space”** ([CosmicBackground.tsx](frontend/components/CosmicBackground.tsx) +
+  [lib/cosmos.ts](frontend/lib/cosmos.ts), bez bibliotek — Canvas 2D i CSS):
+  - mgławice: 5 proceduralnych tekstur (szum fBm z zawinięciem domeny, ciemne pasma pyłu, rozmycie Gaussa)
+    liczonych raz, w czasie bezczynności przeglądarki; składane na jednym canvasie w połowie rozdzielczości
+    i poruszane bardzo powoli (suma sinusoid o niewspółmiernych okresach — bez widocznej pętli);
+  - gwiazdy: trzy warstwy głębi (drobne i liczne, średnie pulsujące, nieliczne jasne z poświatą) oraz
+    prawie niewidoczny pył; nierównomierny rozkład z łagodnym pasmem, delikatny parallax kursora;
+  - trzy stany wynikające z adresu (ten sam parametr `q` co wyszukiwarka): ekran startowy — pełna scena;
+    wyniki — tło przyciemnione, mgławice zatrzymane; biblioteka i szczegóły — wersja najbardziej stonowana.
+    Przejście start ↔ wyniki jest animowane (zwijanie opisu, nagłówek, szerokość panelu), bez przeładowania;
+  - wydajność: `requestAnimationFrame` bez stanu Reacta, DPR ≤ 1,5, liczba gwiazd zależna od powierzchni
+    i urządzenia (telefon ok. 55%), ~60 kl./s na starcie i ~30 kl./s w pozostałych widokach, pauza przy
+    ukrytej karcie i na 0,7 s przy pisaniu, przewijaniu i kliknięciu; samoczynne obniżenie jakości, gdy
+    strona nie utrzymuje ok. 40 kl./s; na telefonie bez parallaksy i z mniejszym rozmyciem;
+  - dostępność: warstwa `aria-hidden`, `pointer-events: none`, bez elementów fokusowalnych;
+    przy `prefers-reduced-motion` tło jest w pełni statyczne.
 
 ## 2. Start jednym dwuklikiem
 
@@ -201,7 +217,7 @@ ScienceNet/
 ├─ frontend/
 │  ├─ app/                                 strony App Router: /, /zdjecie/[id], /biblioteka…
 │  ├─ components/                          komponenty klienckie (wyszukiwarka, galeria, formularze, ikony SVG)
-│  ├─ lib/                                 klient API, kolejka miniatur, pamięć przewijania
+│  ├─ lib/                                 klient API, kolejka miniatur, pamięć przewijania, tło kosmiczne
 │  └─ e2e/                                 testy Playwright
 ├─ docs/                                   dokumentacja, zrzuty, wyniki, materiały narzędziowe
 ├─ scripts/                                start/stop/test/logi (PowerShell), generatory materiałów

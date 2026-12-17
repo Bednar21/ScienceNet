@@ -11,6 +11,7 @@ Ostatnia aktualizacja: 2026-12-16 (projekt ukończony i zweryfikowany)
 - [x] Backend: FastAPI, SQLite + Alembic, klient NASA (HTTPX async), algorytm A–G, strumieniowanie obrazów
 - [x] Frontend: Next.js 16.5.2 SPA, lazy loading + kolejka 4/1, CRUD „Moja biblioteka”, 390/1440 px
 - [x] Redesign UI „ScienceNet 2.0” (aerospace, ciemny motyw): globals.css z tokenami, własne ikony SVG, czcionki przez `next/font/google` (serwowane lokalnie), Command Center wyszukiwania, pasek statusu z rzeczywistymi danymi, galeria 1/2/3/4 kolumny; bez Tailwinda i lucide-react (brak nowych zależności). Sprawdzone wizualnie na 390/768/1024/1440/1920 px (baza demo), zrzuty w `docs/zrzuty/` odświeżone
+- [x] Tło „Cinematic Deep Space” (CosmicBackground + lib/cosmos.ts, Canvas 2D, bez nowych zależności): mgławice proceduralne, 3 warstwy gwiazd + pył, parallax, stany start / wyniki / biblioteka z płynnym przejściem, reduced motion = tło statyczne, pauza przy interakcji, adaptacja jakości
 - [x] START/STOP/TEST/LOGI/DEMO.cmd sprawdzone z cmd.exe (ponowny start, konflikt portu, potok, `-Demo`, `-ContinueDemo`)
 - [x] Testy T01–T09 z dowodami → `docs/ODBIOR.md`, `docs/wyniki/`
 - [x] Zrzuty z prawdziwymi danymi NASA (osobna baza demo) → `docs/zrzuty/`
@@ -23,6 +24,7 @@ Ostatnia aktualizacja: 2026-12-16 (projekt ukończony i zweryfikowany)
 - `TEST.cmd -Live`: kod 0 — ruff OK, materiały OK, pytest 51/51, migracje od zera OK, ESLint OK, tsc OK, build OK, Playwright 13/13, test na żywo 1/1
 - `TEST.cmd` z zajętym portem 8100: kod 0 (E2E na 8101), obcy proces nietknięty
 - Końcowy `TEST.cmd` (przy działającej aplikacji): kod 0, 8/8 kontroli OK
+- Po dodaniu tła kosmicznego (2026-12-16): `TEST.cmd` kod 0, 8/8 kontroli OK (Playwright 13/13). Pomiar 1440 px (Chromium, GPU i renderowanie programowe): 60 kl./s na starcie, w wynikach i przy przewijaniu; mediana opóźnienia klawisza 16–24 ms (bez tła 16 ms); brak długich zadań z tła; brak błędów konsoli; brak poziomego przewijania na 390/768/1024/1440/1920 px
 - Po redesignie UI (2026-12-16): `TEST.cmd` kod 0, 8/8 kontroli OK (pytest 51/51, ESLint, tsc, build, Playwright 13/13); przegląd wizualny w Chromium na 390/768/1024/1440/1920 px — brak poziomego przewijania, brak błędów konsoli poza celowo otwartym adresem 404
 
 ## Naprawione błędy (zweryfikowane ponownym testem)
