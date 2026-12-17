@@ -188,6 +188,7 @@ klienta.
 | `GET /api/images` | `q`, `limit` (≤100), `offset` | 200 — zdjęcia zapisane lokalnie (wybór zdjęcia we wpisie) |
 | `GET /api/images/{id}` | — | 200, 404 |
 | `GET /api/images/{id}/content` | `variant` = `thumb` \| `preview` | 200 (obraz), 404, 422, 502, 503 |
+| `GET /api/images/{id}/translation` | `lang` = `pl` | 200 — opis NASA po polsku (`source`: `translator` \| `database`), 404 (brak zdjęcia / opisu), 422, 502, 503 (limit MyMemory, brak sieci, wyłączone) |
 | `GET /api/entries` | `q` (tytuł/opis/notatka), `tag`, `limit`, `offset` | 200 `{items, total}` |
 | `POST /api/entries` | JSON `{title, description?, note?, tags?, image_id}` | **201**, 422 (walidacja lub nieistniejące zdjęcie) |
 | `GET /api/entries/{id}` | — | 200, 404 |
@@ -203,7 +204,7 @@ Zebrane 2026-12-16 z działającej aplikacji na osobnej bazie demonstracyjnej (d
 
 `GET /health`
 ```json
-{"status":"ok","database":"ok","schema_revision":"0001_initial","version":"1.0.0"}
+{"status":"ok","database":"ok","schema_revision":"0002_translations","version":"1.0.0"}
 ```
 
 `GET /api/search?q=mars` (powtórka — `x-sciencenet-source: database`, `cache-control: no-store`; pokazano 1 z 24 pozycji)

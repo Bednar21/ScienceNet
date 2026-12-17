@@ -77,6 +77,18 @@ Ciemny motyw „aerospace” zbudowany wyłącznie na tym, co już jest w projek
     strona nie utrzymuje ok. 40 kl./s; na telefonie bez parallaksy i z mniejszym rozmyciem;
   - dostępność: warstwa `aria-hidden`, `pointer-events: none`, bez elementów fokusowalnych;
     przy `prefers-reduced-motion` tło jest w pełni statyczne.
+- **Opis źródłowy po polsku i po angielsku** ([SourceDescription.tsx](frontend/components/SourceDescription.tsx)):
+  w szczegółach każdego zdjęcia przycisk **Przetłumacz** przełącza oryginalny opis NASA (EN) na tłumaczenie
+  maszynowe (PL) i z powrotem. Etykieta przy nagłówku mówi, która wersja jest widoczna. Ostatni wybór
+  jest zapamiętywany w przeglądarce, więc po przełączeniu na polski kolejne zdjęcia otwierają się od razu po polsku.
+  - Tłumaczy backend (`GET /api/images/{id}/translation?lang=pl`) przez darmowy serwis
+    [MyMemory](https://mymemory.translated.net) — **bez klucza i bez rejestracji**. Do serwisu trafia wyłącznie
+    publiczny tekst opisu NASA. Dłuższe opisy są dzielone na zdania (limit 500 bajtów na zapytanie).
+  - Gotowe tłumaczenie jest zapisywane w SQLite (tabela `translations`, migracja `0002_translations`),
+    więc każdy opis jest tłumaczony **najwyżej raz** — później, także po restarcie, jest czytany z bazy.
+  - Darmowy limit MyMemory wynosi ok. 5 000 znaków dziennie (ok. 10–15 opisów). Po jego wyczerpaniu
+    pojawia się komunikat, a oryginał zostaje na ekranie. Limit można podnieść do ok. 50 000 znaków, wpisując
+    **własny** adres e-mail w `SCIENCENET_TRANSLATE_EMAIL` (domyślnie pusty — nic nie jest wysyłane).
 
 ## 2. Start jednym dwuklikiem
 
@@ -162,6 +174,8 @@ Nie ma tu żadnych sekretów — API NASA Image and Video Library nie wymaga klu
 | `SCIENCENET_NASA_TIMEOUT_SECONDS` | 15 | limit czasu odpowiedzi NASA |
 | `SCIENCENET_NASA_MAX_RETRIES` | 2 | ponowienia tylko dla błędów przejściowych (transport, 429, 5xx) |
 | `SCIENCENET_IMAGE_MAX_BYTES` | 26214400 | maksymalny rozmiar pojedynczego obrazu (25 MiB) |
+| `SCIENCENET_TRANSLATE_ENABLED` | true | przycisk „Przetłumacz” korzysta z serwisu MyMemory (`false` = tylko tłumaczenia już zapisane w bazie) |
+| `SCIENCENET_TRANSLATE_EMAIL` | (pusty) | opcjonalny własny e-mail dla MyMemory — wyższy dzienny limit tłumaczeń |
 
 Frontend otrzymuje adres API w zmiennej `SCIENCENET_API_BASE` (ustawia ją START); jest czytana w czasie
 działania serwera Next.js, więc zmiana portu nie wymaga przebudowy. Telemetria Next.js jest wyłączona
@@ -212,7 +226,7 @@ ScienceNet/
 │  │  ├─ services/image_service.py         strumieniowanie i pamięć obrazów na dysku
 │  │  ├─ nasa/client.py, nasa/parsing.py   klient HTTPX i parser odpowiedzi NASA
 │  │  ├─ config.py, errors.py, main.py     ustawienia, błędy, fabryka aplikacji
-│  ├─ alembic/                             migracje (0001_initial)
+│  ├─ alembic/                             migracje (0001_initial, 0002_translations)
 │  └─ tests/                               pytest + kontrolowany serwer dla E2E
 ├─ frontend/
 │  ├─ app/                                 strony App Router: /, /zdjecie/[id], /biblioteka…

@@ -12,6 +12,7 @@ Ostatnia aktualizacja: 2026-12-16 (projekt ukończony i zweryfikowany)
 - [x] Frontend: Next.js 16.5.2 SPA, lazy loading + kolejka 4/1, CRUD „Moja biblioteka”, 390/1440 px
 - [x] Redesign UI „ScienceNet 2.0” (aerospace, ciemny motyw): globals.css z tokenami, własne ikony SVG, czcionki przez `next/font/google` (serwowane lokalnie), Command Center wyszukiwania, pasek statusu z rzeczywistymi danymi, galeria 1/2/3/4 kolumny; bez Tailwinda i lucide-react (brak nowych zależności). Sprawdzone wizualnie na 390/768/1024/1440/1920 px (baza demo), zrzuty w `docs/zrzuty/` odświeżone
 - [x] Tło „Cinematic Deep Space” (CosmicBackground + lib/cosmos.ts, Canvas 2D, bez nowych zależności): mgławice proceduralne, 3 warstwy gwiazd + pył, parallax, stany start / wyniki / biblioteka z płynnym przejściem, reduced motion = tło statyczne, pauza przy interakcji, adaptacja jakości
+- [x] Opis źródłowy PL/EN: przycisk „Przetłumacz” w szczegółach zdjęcia (oryginał EN ⇄ tłumaczenie PL), backend `GET /api/images/{id}/translation` przez darmowe MyMemory (bez klucza), tłumaczenia pamiętane w SQLite (migracja `0002_translations`), zapamiętany wybór języka; test na żywo: opis Curiosity przetłumaczony w 1,3 s, drugie żądanie z bazy
 - [x] START/STOP/TEST/LOGI/DEMO.cmd sprawdzone z cmd.exe (ponowny start, konflikt portu, potok, `-Demo`, `-ContinueDemo`)
 - [x] Testy T01–T09 z dowodami → `docs/ODBIOR.md`, `docs/wyniki/`
 - [x] Zrzuty z prawdziwymi danymi NASA (osobna baza demo) → `docs/zrzuty/`
