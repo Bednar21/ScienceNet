@@ -1,0 +1,426 @@
+"Issue Id","Parent Id","Issue Type","Summary","Description","Acceptance Criteria","Priority","Story Points","Sprint","Status","Labels","Labels","Labels","Labels"
+"E1","","Epic","Infrastruktura i uruchamianie","Środowisko, przypięte zależności, skrypty START/STOP/TEST/DEMO/LOGI, konfiguracja .env, archiwum ZIP, repozytorium GitHub.","","High","","","In Progress","sciencenet","","",""
+"E2","","Epic","Wyszukiwanie zdjęć NASA","Klient NASA Image and Video Library, algorytm „najpierw SQLite, potem NASA”, formularz wyszukiwania SPA, parametry w URL, historia i przewijanie.","","High","","","Done","sciencenet","","",""
+"E3","","Epic","Obrazy i galeria","Strumieniowanie obrazów z NASA z zapisem do pamięci plików, galeria z lazy loadingiem i kolejką miniatur.","","High","","","Done","sciencenet","","",""
+"E4","","Epic","Szczegóły zdjęcia i tłumaczenie opisów","Widok szczegółów zdjęcia, metadane NASA, opis źródłowy po angielsku i polsku (MyMemory, pamięć w SQLite).","","High","","","Done","sciencenet","","",""
+"E5","","Epic","Moja biblioteka","Własne wpisy naukowe powiązane ze zdjęciem NASA: CRUD, tagi, wyszukiwanie, walidacja.","","High","","","Done","sciencenet","","",""
+"E6","","Epic","Interfejs 2.0 i tło kosmiczne","Motyw aerospace, responsywność 390–1920 px, dostępność, animowane tło Canvas 2D, prefers-reduced-motion.","","High","","","Done","sciencenet","","",""
+"E7","","Epic","Bezpieczeństwo i niezawodność","Biała lista hostów i kontrola przekierowań, usługi tylko na 127.0.0.1, CORS, limity czasu, ponowienia, renderowanie danych zewnętrznych jako tekst.","","High","","","Done","sciencenet","","",""
+"E8","","Epic","Jakość i testy","pytest z kontrolowaną NASA, Playwright E2E, test na żywo, TEST.cmd z 8 kontrolami.","","High","","","In Progress","sciencenet","","",""
+"E9","","Epic","Dokumentacja i materiały projektowe","README, STATUS, ARCHITEKTURA, ODBIOR, PREZENTACJA, NARZEDZIA, zrzuty ekranu, draw.io, BPMN, Asana/Jira/Miro.","","High","","","In Progress","sciencenet","","",""
+"SN-1","E1","Task","Środowisko i repozytorium","*Opis:* Weryfikacja Windows/PowerShell, Git, Python, Node LTS i VS Code; .venv, lokalne pakiety npm, Chromium dla Playwright, .gitignore, .env.example.
+
+*Kryteria akceptacji:*
+# Polecenia wersji działają na czystym komputerze
+# Zależności przypięte (requirements*.txt, package-lock.json)
+# W repozytorium brak sekretów, danych, logów i kompilacji
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- Polecenia wersji działają na czystym komputerze
+- Zależności przypięte (requirements*.txt, package-lock.json)
+- W repozytorium brak sekretów, danych, logów i kompilacji","High","3","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","infrastruktura","",""
+"SN-2","E2","Task","Model danych SQLite i migracja 0001_initial","*Opis:* Tabele images (unikalne nasa_id), search_pages, search_page_items, entries, tags, entry_tags; klucze obce, indeksy i ograniczenia CHECK; SQLAlchemy 2 (async) + Alembic.
+
+*Kryteria akceptacji:*
+# alembic upgrade / downgrade / upgrade / check przechodzi na pustej bazie
+# PRAGMA foreign_keys=ON i tryb WAL
+# Usunięcie wpisu nie usuwa zdjęcia ani zapamiętanych wyników (RESTRICT)
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- alembic upgrade / downgrade / upgrade / check przechodzi na pustej bazie
+- PRAGMA foreign_keys=ON i tryb WAL
+- Usunięcie wpisu nie usuwa zdjęcia ani zapamiętanych wyników (RESTRICT)","Highest","5","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","baza-danych","backend",""
+"SN-3","E2","Story","Odporny klient NASA Image and Video Library","*User Story:* Jako użytkownik chcę dostać czytelny komunikat, gdy NASA jest niedostępna lub ogranicza zapytania, aby wiedzieć, czy spróbować ponownie.
+
+*Opis:* Asynchroniczny klient HTTPX dla /search i /asset: skończone limity czasu, ograniczone ponowienia tylko dla błędów przejściowych (transport, 429, 5xx), respektowanie Retry-After z górnym limitem, walidacja struktury odpowiedzi.
+
+*Kryteria akceptacji:*
+# 429 z krótkim Retry-After jest ponawiany, z długim — zwraca błąd bez czekania
+# Timeout, 5xx, zły JSON i zła struktura dają komunikat po polsku
+# Błąd NASA nigdy nie jest zapisywany jako „brak wyników”
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- 429 z krótkim Retry-After jest ponawiany, z długim — zwraca błąd bez czekania
+- Timeout, 5xx, zły JSON i zła struktura dają komunikat po polsku
+- Błąd NASA nigdy nie jest zapisywany jako „brak wyników”","Highest","5","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","backend","",""
+"SN-4","E2","Story","Wyszukiwanie najpierw z lokalnej bazy, potem z NASA","*User Story:* Jako użytkownik chcę, aby powtórzone wyszukiwanie wczytywało wyniki z lokalnej bazy, aby działało szybko i także bez internetu.
+
+*Opis:* Normalizacja frazy, jednoznaczny klucz zapytania, odczyt kompletnej strony z SQLite, blokada per klucz z ponownym sprawdzeniem, atomowy zapis, deduplikacja zdjęć po nasa_id, TTL pustego wyniku 15 min.
+
+*Kryteria akceptacji:*
+# „Mars” → source=nasa, „  MARS  ” → source=database w tej samej kolejności, bez dodatkowego /search
+# Po restarcie backendu bez sieci zapamiętana strona nadal się wczytuje
+# Różne filtry tworzą odrębne klucze; zdjęcia nie są dublowane
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- „Mars” → source=nasa, „  MARS  ” → source=database w tej samej kolejności, bez dodatkowego /search
+- Po restarcie backendu bez sieci zapamiętana strona nadal się wczytuje
+- Różne filtry tworzą odrębne klucze; zdjęcia nie są dublowane","Highest","8","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","backend","baza-danych",""
+"SN-5","E2","Story","Filtr lat i paginacja wyników","*User Story:* Jako użytkownik chcę zawęzić wyniki do zakresu lat i przechodzić między stronami, aby szybciej znaleźć interesujące zdjęcia.
+
+*Opis:* Parametry year_start, year_end, page, page_size (1–50, domyślnie 24) w GET /api/search; walidacja zakresu lat; liczba stron wyliczana z total_hits.
+
+*Kryteria akceptacji:*
+# Niepoprawny zakres lat zwraca 422 z komunikatem po polsku
+# Każda strona jest osobno zapamiętana w SQLite
+# Odpowiedź zawiera total_hits, total_pages i źródło (nasa/database)
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- Niepoprawny zakres lat zwraca 422 z komunikatem po polsku
+- Każda strona jest osobno zapamiętana w SQLite
+- Odpowiedź zawiera total_hits, total_pages i źródło (nasa/database)","High","3","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","backend","",""
+"SN-6","E7","Task","Usługi tylko lokalnie, CORS i konfiguracja bez sekretów","*Opis:* Uvicorn i Next.js słuchają wyłącznie na 127.0.0.1; CORS tylko dla adresu portalu; ustawienia z SCIENCENET_* i .env (API NASA nie wymaga klucza).
+
+*Kryteria akceptacji:*
+# Żądanie z obcego Origin nie dostaje nagłówka access-control-allow-origin
+# Usługi nie są dostępne z sieci lokalnej
+# Istniejący .env nigdy nie jest nadpisywany
+
+*Sprint:* SN Sprint 1 – Fundament i wyszukiwanie","- Żądanie z obcego Origin nie dostaje nagłówka access-control-allow-origin
+- Usługi nie są dostępne z sieci lokalnej
+- Istniejący .env nigdy nie jest nadpisywany","High","2","SN Sprint 1 – Fundament i wyszukiwanie","Done","sciencenet","bezpieczenstwo","backend",""
+"SN-7","E3","Story","Strumieniowanie obrazów z zapisem na dysku","*User Story:* Jako użytkownik chcę widzieć zdjęcie, zanim pobierze się w całości, a przy kolejnym otwarciu ładować je z dysku, aby galeria działała szybko.
+
+*Opis:* GET /api/images/{id}/content?variant=thumb|preview: StreamingResponse z NASA z równoczesnym zapisem pliku .part i atomową publikacją; kolejne żądania przez FileResponse z dysku; limit rozmiaru 25 MiB; jedna blokada na plik.
+
+*Kryteria akceptacji:*
+# Pierwsze bajty docierają do przeglądarki przed końcem pobierania
+# Drugi odczyt jest z dysku bez kontaktu z NASA
+# Po przerwaniu transferu nie zostaje niekompletny plik
+
+*Sprint:* SN Sprint 2 – Obrazy i API biblioteki","- Pierwsze bajty docierają do przeglądarki przed końcem pobierania
+- Drugi odczyt jest z dysku bez kontaktu z NASA
+- Po przerwaniu transferu nie zostaje niekompletny plik","Highest","8","SN Sprint 2 – Obrazy i API biblioteki","Done","sciencenet","backend","",""
+"SN-8","E7","Task","Bezpieczeństwo adresów obrazów","*Opis:* Adres obrazu wybierany wyłącznie z bazy (id + wariant z białej listy); tylko HTTPS na images-assets.nasa.gov; ręczna kontrola przekierowań, typu zawartości i rozmiaru; bezpieczne nazwy plików z id.
+
+*Kryteria akceptacji:*
+# Klient nie może przekazać własnego URL ani ścieżki dyskowej
+# Niedozwolony host, HTTP, przekierowanie poza hosty, text/html i zbyt duży plik są odrzucane
+# Każdy przypadek ma test automatyczny
+
+*Sprint:* SN Sprint 2 – Obrazy i API biblioteki","- Klient nie może przekazać własnego URL ani ścieżki dyskowej
+- Niedozwolony host, HTTP, przekierowanie poza hosty, text/html i zbyt duży plik są odrzucane
+- Każdy przypadek ma test automatyczny","Highest","5","SN Sprint 2 – Obrazy i API biblioteki","Done","sciencenet","bezpieczenstwo","backend",""
+"SN-9","E5","Story","API biblioteki: wpisy, tagi i lista zdjęć","*User Story:* Jako użytkownik chcę zapisywać własne wpisy naukowe powiązane ze zdjęciem NASA, aby budować swoją bibliotekę badawczą.
+
+*Opis:* POST/GET /api/entries, GET/PATCH/DELETE /api/entries/{id}, GET /api/tags, GET /api/images; limity: tytuł 200, opis i notatka 5000 znaków, do 20 tagów po 40 znaków; błędy walidacji po polsku.
+
+*Kryteria akceptacji:*
+# Kody 201/200/204/404/422 zgodne z operacją
+# Nieistniejące zdjęcie → 422; wpis przetrwa restart
+# Usunięcie wpisu nie narusza danych NASA
+
+*Sprint:* SN Sprint 2 – Obrazy i API biblioteki","- Kody 201/200/204/404/422 zgodne z operacją
+- Nieistniejące zdjęcie → 422; wpis przetrwa restart
+- Usunięcie wpisu nie narusza danych NASA","High","5","SN Sprint 2 – Obrazy i API biblioteki","Done","sciencenet","backend","baza-danych",""
+"SN-10","E8","Task","Testy backendu (pytest) z kontrolowaną NASA","*Opis:* Atrapa transportu HTTP NASA wyłącznie w testach, osobna tymczasowa baza i katalog obrazów dla każdego testu (ścieżka ze spacją i polskim znakiem), liczniki wywołań.
+
+*Kryteria akceptacji:*
+# Testy T01–T05 pokrywają wyszukiwanie, restart, klucze, CRUD i strumieniowanie
+# Testy nie dotykają bazy użytkownika
+# pytest jest zielony w TEST.cmd
+
+*Sprint:* SN Sprint 2 – Obrazy i API biblioteki","- Testy T01–T05 pokrywają wyszukiwanie, restart, klucze, CRUD i strumieniowanie
+- Testy nie dotykają bazy użytkownika
+- pytest jest zielony w TEST.cmd","Highest","8","SN Sprint 2 – Obrazy i API biblioteki","Done","sciencenet","testy","backend",""
+"SN-11","E2","Story","Wyszukiwarka SPA z parametrami w adresie","*User Story:* Jako użytkownik chcę, aby fraza, lata i strona były zapisane w adresie, aby móc wracać przyciskiem Wstecz i udostępniać wyniki.
+
+*Opis:* Formularz z frazą, latami i przykładami; parametry q/ys/ye/page w URL; nawigacja bez przeładowania dokumentu; etykieta źródła wyników (NASA API / lokalna baza) i czas pobrania.
+
+*Kryteria akceptacji:*
+# Brak pełnych przeładowań dokumentu w trakcie pracy
+# Wstecz/Dalej odtwarza wyniki i wartości formularza
+# Ponowne zatwierdzenie trafia do FastAPI i pokazuje źródło „lokalna baza”
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Brak pełnych przeładowań dokumentu w trakcie pracy
+- Wstecz/Dalej odtwarza wyniki i wartości formularza
+- Ponowne zatwierdzenie trafia do FastAPI i pokazuje źródło „lokalna baza”","Highest","5","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-12","E2","Story","Powrót do wyników w tym samym miejscu","*User Story:* Jako użytkownik chcę po powrocie ze szczegółów zdjęcia wrócić na tę samą stronę i pozycję przewijania, aby nie szukać od nowa.
+
+*Opis:* Zapamiętanie pozycji przewijania per adres i przywrócenie po nawigacji wstecz; bezpośrednie otwarcie adresu z parametrami.
+
+*Kryteria akceptacji:*
+# Po Wstecz widoczna jest ta sama karta co przed wejściem w szczegóły
+# Bezpośrednie wejście na adres z parametrami pokazuje właściwą stronę wyników
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Po Wstecz widoczna jest ta sama karta co przed wejściem w szczegóły
+- Bezpośrednie wejście na adres z parametrami pokazuje właściwą stronę wyników","Medium","3","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-13","E3","Story","Galeria z lazy loadingiem i kolejką miniatur","*User Story:* Jako użytkownik chcę, aby miniatury ładowały się dopiero, gdy zbliżam się do nich, aby strona działała płynnie i nie zużywała łącza.
+
+*Opis:* IntersectionObserver, loading=lazy, decoding=async, kolejka pobierania (domyślnie 4 równoległe, opcja 1), szkielety kart, anulowanie żądań przy zmianie frazy.
+
+*Kryteria akceptacji:*
+# Odległa karta nie pobiera obrazu przed przewinięciem
+# Wolna miniatura nie blokuje pozostałych; przy limicie 1 ładują się po jednej
+# Szybka zmiana frazy anuluje stare żądania i nie pokazuje starych wyników
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Odległa karta nie pobiera obrazu przed przewinięciem
+- Wolna miniatura nie blokuje pozostałych; przy limicie 1 ładują się po jednej
+- Szybka zmiana frazy anuluje stare żądania i nie pokazuje starych wyników","Highest","8","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-14","E3","Story","Ponowienie pobrania jednej miniatury","*User Story:* Jako użytkownik chcę ponowić pobranie miniatury, która się nie wczytała, aby nie odświeżać całej strony.
+
+*Opis:* Stan błędu karty z komunikatem i przyciskiem Ponów; ponowienie dotyczy tylko tej karty.
+
+*Kryteria akceptacji:*
+# Błąd jednej grafiki pokazuje komunikat i przycisk Ponów
+# Po kliknięciu obraz jest pobierany ponownie i się wyświetla
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Błąd jednej grafiki pokazuje komunikat i przycisk Ponów
+- Po kliknięciu obraz jest pobierany ponownie i się wyświetla","Medium","2","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-15","E4","Story","Widok szczegółów zdjęcia","*User Story:* Jako użytkownik chcę zobaczyć większy podgląd i metadane zdjęcia, aby ocenić, czy chcę je zapisać w bibliotece.
+
+*Opis:* Większy wariant pobierany dopiero w szczegółach; data, centrum, autor, miejsce, słowa kluczowe i opis NASA jako tekst; link do images.nasa.gov; przycisk „Zapisz w bibliotece”.
+
+*Kryteria akceptacji:*
+# Podgląd jest pobierany jeden raz
+# Opis zewnętrzny jest renderowany bez interpretacji HTML
+# Link prowadzi do strony zdjęcia w NASA
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Podgląd jest pobierany jeden raz
+- Opis zewnętrzny jest renderowany bez interpretacji HTML
+- Link prowadzi do strony zdjęcia w NASA","Medium","3","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-16","E5","Story","Lista biblioteki z wyszukiwaniem i filtrem tagów","*User Story:* Jako użytkownik chcę przeszukiwać swoje wpisy i filtrować je po tagach, aby szybko znaleźć wcześniejsze notatki.
+
+*Opis:* Widok /biblioteka: lista wpisów z miniaturą, wyszukiwanie w tytule, opisie i notatce, filtr tagów z licznikami.
+
+*Kryteria akceptacji:*
+# Wyszukiwanie i filtr działają razem
+# Pusty stan biblioteki ma czytelny komunikat
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Wyszukiwanie i filtr działają razem
+- Pusty stan biblioteki ma czytelny komunikat","High","5","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-17","E5","Story","Tworzenie i edycja wpisu z walidacją","*User Story:* Jako użytkownik chcę utworzyć wpis z karty zdjęcia albo z biblioteki i później go edytować, aby uzupełniać swoje notatki.
+
+*Opis:* Formularz z tytułem, opisem, notatką i tagami; wybór zdjęcia z lokalnej bazy; walidacja po stronie przeglądarki i komunikaty błędów z API przy polach.
+
+*Kryteria akceptacji:*
+# Błędy walidacji są pokazane przy właściwych polach
+# Wpis istnieje po odświeżeniu strony
+# Można zmienić zdjęcie przypisane do wpisu
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Błędy walidacji są pokazane przy właściwych polach
+- Wpis istnieje po odświeżeniu strony
+- Można zmienić zdjęcie przypisane do wpisu","High","5","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-18","E5","Story","Usuwanie wpisu z potwierdzeniem","*User Story:* Jako użytkownik chcę potwierdzić usunięcie wpisu, aby nie skasować go przypadkiem.
+
+*Opis:* Okno potwierdzenia z możliwością anulowania; po usunięciu przejście do biblioteki.
+
+*Kryteria akceptacji:*
+# Anulowanie nie usuwa wpisu
+# Po usunięciu adres wpisu zwraca 404
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Anulowanie nie usuwa wpisu
+- Po usunięciu adres wpisu zwraca 404","Medium","2","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-19","E6","Story","Dostępność i responsywność","*User Story:* Jako użytkownik korzystający z klawiatury lub telefonu chcę obsłużyć cały portal, aby nie zależeć od myszy i dużego ekranu.
+
+*Opis:* Skip link, widoczny fokus, etykiety pól, aria-live dla stanów, obsługa klawiaturą kart i szczegółów; układ 390 i 1440 px bez ucinania.
+
+*Kryteria akceptacji:*
+# Test E2E przechodzi ścieżkę klawiaturą od formularza do szczegółów
+# Brak poziomego przewijania na 390 i 1440 px
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Test E2E przechodzi ścieżkę klawiaturą od formularza do szczegółów
+- Brak poziomego przewijania na 390 i 1440 px","High","5","SN Sprint 3 – Frontend SPA","Done","sciencenet","frontend","",""
+"SN-20","E8","Task","Testy E2E Playwright","*Opis:* Serwer testowy z kontrolowanymi odpowiedziami, osobne porty 8100/3100 (z wyborem wolnego portu), osobna kompilacja .next-test, tymczasowa baza.
+
+*Kryteria akceptacji:*
+# Testy SPA, lazy loading i CRUD są zielone i stabilne przy powtórzeniach
+# Testy nie dotykają działającej aplikacji ani danych użytkownika
+
+*Sprint:* SN Sprint 3 – Frontend SPA","- Testy SPA, lazy loading i CRUD są zielone i stabilne przy powtórzeniach
+- Testy nie dotykają działającej aplikacji ani danych użytkownika","High","8","SN Sprint 3 – Frontend SPA","Done","sciencenet","testy","frontend",""
+"SN-21","E1","Story","Uruchamianie i zatrzymywanie dwuklikiem","*User Story:* Jako użytkownik chcę uruchomić i zatrzymać portal dwuklikiem, aby nie znać poleceń konsoli.
+
+*Opis:* START.cmd: przygotowanie środowiska, wykrywanie zmian zależności i źródeł, migracje, kontrola gotowości, wybór wolnego portu, otwarcie przeglądarki; STOP.cmd zatrzymuje tylko zweryfikowane procesy ScienceNet.
+
+*Kryteria akceptacji:*
+# Ponowny START nie dubluje procesów
+# Konflikt portu jest obsłużony
+# STOP wywołany dwa razy kończy się poprawnie i nie zatrzymuje obcych procesów
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- Ponowny START nie dubluje procesów
+- Konflikt portu jest obsłużony
+- STOP wywołany dwa razy kończy się poprawnie i nie zatrzymuje obcych procesów","Highest","8","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","infrastruktura","",""
+"SN-22","E1","Task","TEST.cmd, LOGI.cmd i DEMO.cmd","*Opis:* TEST.cmd uruchamia 8 kontroli i zwraca kod 1 przy błędzie; LOGI.cmd pokazuje logi; DEMO.cmd tworzy osobną bazę demo (data/demo-RRRRMMDD-GGMMSS), nie dotykając bazy użytkownika.
+
+*Kryteria akceptacji:*
+# TEST.cmd zwraca 0 tylko przy wszystkich kontrolach OK
+# Tryb demo nie zużywa pierwszego wyszukiwania w bazie użytkownika
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- TEST.cmd zwraca 0 tylko przy wszystkich kontrolach OK
+- Tryb demo nie zużywa pierwszego wyszukiwania w bazie użytkownika","High","5","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","infrastruktura","testy",""
+"SN-23","E8","Task","Test na żywo z prawdziwym API NASA","*Opis:* Odrębna tymczasowa baza, prawdziwe wyszukiwanie i pobranie miniatury, wynik w docs/wyniki/test_na_zywo.json (TEST.cmd -Live).
+
+*Kryteria akceptacji:*
+# source=nasa, potem database bez dodatkowych wywołań
+# Miniatura image/jpeg przychodzi strumieniem, potem z dysku
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- source=nasa, potem database bez dodatkowych wywołań
+- Miniatura image/jpeg przychodzi strumieniem, potem z dysku","High","3","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","testy","",""
+"SN-24","E9","Task","Dokumentacja projektu","*Opis:* README, ARCHITEKTURA, ODBIOR (dowody T01–T09), PREZENTACJA, NARZEDZIA, STATUS — po polsku, na podstawie faktycznej implementacji.
+
+*Kryteria akceptacji:*
+# Każdy test T01–T09 ma dowód i status w ODBIOR.md
+# README opisuje instalację, start, konfigurację, dane i typowe problemy
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- Każdy test T01–T09 ma dowód i status w ODBIOR.md
+- README opisuje instalację, start, konfigurację, dane i typowe problemy","High","5","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","dokumentacja","",""
+"SN-25","E9","Task","Materiały narzędziowe: draw.io, BPMN, Jira, Asana, Miro","*Opis:* Diagram architektury, ERD i sekwencji (draw.io), proces wyszukiwania BPMN 2.0 z DI, CSV dla Jira i Asany, mapa ścieżki użytkownika Miro.
+
+*Kryteria akceptacji:*
+# scripts/materialy/sprawdz_materialy.py przechodzi (XML, odwołania, kolumny CSV)
+# Instrukcje importu w docs/NARZEDZIA.md
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- scripts/materialy/sprawdz_materialy.py przechodzi (XML, odwołania, kolumny CSV)
+- Instrukcje importu w docs/NARZEDZIA.md","Medium","5","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","dokumentacja","",""
+"SN-26","E1","Task","Archiwum ZIP i publiczne repozytorium GitHub","*Opis:* ScienceNet.zip tylko ze źródeł, dokumentacji, materiałów i skryptów; test uruchomienia z rozpakowanej kopii w folderze ze spacją; publikacja repozytorium github.com/Bednar21/ScienceNet.
+
+*Kryteria akceptacji:*
+# Archiwum nie zawiera sekretów, danych, logów, zależności ani kompilacji
+# Rozpakowana kopia przechodzi TEST i START
+# Stan zdalnego repozytorium zgodny z lokalnym
+
+*Sprint:* SN Sprint 4 – Dostarczenie i dokumentacja","- Archiwum nie zawiera sekretów, danych, logów, zależności ani kompilacji
+- Rozpakowana kopia przechodzi TEST i START
+- Stan zdalnego repozytorium zgodny z lokalnym","High","3","SN Sprint 4 – Dostarczenie i dokumentacja","Done","sciencenet","infrastruktura","",""
+"SN-27","E6","Story","Motyw aerospace ScienceNet 2.0","*User Story:* Jako użytkownik chcę czytelnego, nowoczesnego interfejsu, aby wygodnie przeglądać wyniki i bibliotekę.
+
+*Opis:* Tokeny w globals.css, własne ikony SVG, czcionki przez next/font (serwowane lokalnie), Command Center wyszukiwania, galeria 1/2/3/4 kolumny; bez nowych zależności (bez Tailwinda i lucide-react).
+
+*Kryteria akceptacji:*
+# Brak nowych pakietów npm
+# Brak poziomego przewijania na 390/768/1024/1440/1920 px
+# Przeglądarka nie łączy się z Google po czcionki
+
+*Sprint:* SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","- Brak nowych pakietów npm
+- Brak poziomego przewijania na 390/768/1024/1440/1920 px
+- Przeglądarka nie łączy się z Google po czcionki","Medium","8","SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","Done","sciencenet","frontend","",""
+"SN-28","E6","Story","Pasek statusu wyników i skrót klawiszowy","*User Story:* Jako użytkownik chcę widzieć, skąd i jak szybko przyszły wyniki, aby rozumieć działanie pamięci podręcznej.
+
+*Opis:* Pasek z rzeczywistymi danymi: źródło, czas zapisania strony, liczba trafień, strona, czas odpowiedzi API (performance.now()), stan kolejki miniatur; skrót „/” do pola wyszukiwania.
+
+*Kryteria akceptacji:*
+# Pasek pokazuje wyłącznie dane z odpowiedzi API i przeglądarki
+# „/” przenosi fokus do pola wyszukiwania poza polami formularzy
+
+*Sprint:* SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","- Pasek pokazuje wyłącznie dane z odpowiedzi API i przeglądarki
+- „/” przenosi fokus do pola wyszukiwania poza polami formularzy","Low","3","SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","Done","sciencenet","frontend","",""
+"SN-29","E6","Story","Animowane tło „Cinematic Deep Space”","*User Story:* Jako użytkownik chcę spokojnego, kosmicznego tła strony startowej, aby portal miał charakter aplikacji naukowej.
+
+*Opis:* CosmicBackground + lib/cosmos.ts (Canvas 2D, bez bibliotek): proceduralne mgławice, 3 warstwy gwiazd i pył, delikatny parallax, stany start / wyniki / pozostałe widoki z płynnym przejściem.
+
+*Kryteria akceptacji:*
+# Tło ma aria-hidden, pointer-events: none i nie ma elementów fokusowalnych
+# Stan tła wynika z adresu (parametr q)
+# Przejście start ↔ wyniki bez przeładowania
+
+*Sprint:* SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","- Tło ma aria-hidden, pointer-events: none i nie ma elementów fokusowalnych
+- Stan tła wynika z adresu (parametr q)
+- Przejście start ↔ wyniki bez przeładowania","Low","8","SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","Done","sciencenet","frontend","",""
+"SN-30","E6","Task","Wydajność tła i prefers-reduced-motion","*Opis:* requestAnimationFrame bez stanu Reacta, DPR ≤ 1,5, pauza przy ukrytej karcie i interakcji, adaptacyjne obniżanie jakości, statyczne tło przy reduced motion; pomiary w Chromium (GPU i renderowanie programowe).
+
+*Kryteria akceptacji:*
+# ~60 kl./s na starcie i w wynikach przy 1440 px
+# Mediana opóźnienia klawisza 16–24 ms
+# Przy reduced motion oba canvasy są statyczne
+
+*Sprint:* SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","- ~60 kl./s na starcie i w wynikach przy 1440 px
+- Mediana opóźnienia klawisza 16–24 ms
+- Przy reduced motion oba canvasy są statyczne","Medium","3","SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","Done","sciencenet","frontend","testy",""
+"SN-31","E9","Task","Opis interfejsu 2.0 i odświeżone zrzuty ekranu","*Opis:* Sekcja „Interfejs (ScienceNet 2.0)” w README, zrzuty 01–12 z prawdziwymi danymi NASA z osobnej bazy demo.
+
+*Kryteria akceptacji:*
+# Zrzuty pokazują aktualny interfejs
+# Opisy w README zgodne z kodem
+
+*Sprint:* SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","- Zrzuty pokazują aktualny interfejs
+- Opisy w README zgodne z kodem","Low","2","SN Sprint 5 – Interfejs 2.0 i tło kosmiczne","Done","sciencenet","dokumentacja","",""
+"SN-32","E4","Story","Przycisk „Przetłumacz” przy opisie źródłowym","*User Story:* Jako użytkownik chcę przełączać opis zdjęcia między angielskim oryginałem a polskim tłumaczeniem, aby rozumieć opisy NASA.
+
+*Opis:* Komponent SourceDescription: etykieta języka (EN · oryginał / PL · tłumaczenie), stan ładowania, błąd bez utraty oryginału, zapamiętany wybór języka w przeglądarce, tłumaczenie renderowane jako tekst.
+
+*Kryteria akceptacji:*
+# Kliknięcie przełącza EN → PL i PL → EN bez ponownego żądania
+# Po odświeżeniu zapamiętany wybór PL pokazuje tłumaczenie z lokalnej bazy
+# Przycisk działa z klawiatury i ma dostępną nazwę
+
+*Sprint:* SN Sprint 6 – Opisy PL/EN","- Kliknięcie przełącza EN → PL i PL → EN bez ponownego żądania
+- Po odświeżeniu zapamiętany wybór PL pokazuje tłumaczenie z lokalnej bazy
+- Przycisk działa z klawiatury i ma dostępną nazwę","High","5","SN Sprint 6 – Opisy PL/EN","Done","sciencenet","frontend","",""
+"SN-33","E4","Task","Endpoint tłumaczenia z pamięcią w SQLite","*Opis:* GET /api/images/{id}/translation?lang=pl; tabela translations (migracja 0002_translations), klucz SHA-256 oryginału + para języków; klient MyMemory bez klucza z podziałem tekstu na fragmenty ≤ 500 B.
+
+*Kryteria akceptacji:*
+# Pierwsze żądanie: source=translator, kolejne i po restarcie: source=database
+# Równoczesne żądania wykonują jedno tłumaczenie
+# Zmieniony opis dostaje nowe tłumaczenie
+
+*Sprint:* SN Sprint 6 – Opisy PL/EN","- Pierwsze żądanie: source=translator, kolejne i po restarcie: source=database
+- Równoczesne żądania wykonują jedno tłumaczenie
+- Zmieniony opis dostaje nowe tłumaczenie","High","5","SN Sprint 6 – Opisy PL/EN","Done","sciencenet","backend","baza-danych",""
+"SN-34","E7","Task","Limit i błędy serwisu tłumaczeń","*Opis:* Rozpoznawanie wyczerpanego limitu dziennego MyMemory (także ostrzeżenia z kodem 200), ponowienia błędów przejściowych, komunikaty po polsku; do serwisu trafia wyłącznie publiczny tekst opisu; opcjonalny własny e-mail tylko z .env.
+
+*Kryteria akceptacji:*
+# Ostrzeżenie o limicie nie jest zapisywane jako tłumaczenie
+# Brak sieci → 503 z komunikatem; oryginał zostaje na ekranie
+# Bez SCIENCENET_TRANSLATE_EMAIL żaden e-mail nie jest wysyłany
+
+*Sprint:* SN Sprint 6 – Opisy PL/EN","- Ostrzeżenie o limicie nie jest zapisywane jako tłumaczenie
+- Brak sieci → 503 z komunikatem; oryginał zostaje na ekranie
+- Bez SCIENCENET_TRANSLATE_EMAIL żaden e-mail nie jest wysyłany","Medium","3","SN Sprint 6 – Opisy PL/EN","Done","sciencenet","bezpieczenstwo","backend",""
+"SN-35","E8","Task","Testy tłumaczenia opisów","*Opis:* 12 testów pytest z atrapą tłumacza (pamięć, podział tekstu, limit, błędy, encje HTML) i test E2E przycisku; atrapa tłumacza w serwerze E2E.
+
+*Kryteria akceptacji:*
+# TEST.cmd: 8/8 kontroli OK, pytest 63, Playwright 14
+# Test na żywo: prawdziwy opis przetłumaczony, drugie żądanie z bazy
+
+*Sprint:* SN Sprint 6 – Opisy PL/EN","- TEST.cmd: 8/8 kontroli OK, pytest 63, Playwright 14
+- Test na żywo: prawdziwy opis przetłumaczony, drugie żądanie z bazy","High","3","SN Sprint 6 – Opisy PL/EN","Done","sciencenet","testy","",""
+"SN-36","E9","Task","Zrzuty ekranu z przyciskiem „Przetłumacz” i aktualny zrzut Swaggera","*Opis:* docs/zrzuty nie pokazują opisu PL/EN, a 09-swagger-1440.png powstał przed dodaniem endpointu /api/images/{id}/translation.
+
+*Kryteria akceptacji:*
+# Nowy zrzut szczegółów zdjęcia z tłumaczeniem (1440 i 390 px)
+# Zrzut Swaggera zawiera endpoint tłumaczenia
+# Zrzuty z osobnej bazy demo
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- Nowy zrzut szczegółów zdjęcia z tłumaczeniem (1440 i 390 px)
+- Zrzut Swaggera zawiera endpoint tłumaczenia
+- Zrzuty z osobnej bazy demo","Medium","2","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","dokumentacja","",""
+"SN-37","E9","Task","Aktualizacja diagramu draw.io o tłumaczenia","*Opis:* ScienceNet.drawio (architektura i ERD) nie zawiera tabeli translations ani serwisu MyMemory.
+
+*Kryteria akceptacji:*
+# ERD zawiera tabelę translations z ograniczeniem unikalności
+# Architektura pokazuje backend → MyMemory
+# sprawdz_materialy.py przechodzi
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- ERD zawiera tabelę translations z ograniczeniem unikalności
+- Architektura pokazuje backend → MyMemory
+- sprawdz_materialy.py przechodzi","Medium","3","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","dokumentacja","baza-danych",""
+"SN-38","E9","Task","Aktualizacja materiałów Asana i NARZEDZIA.md","*Opis:* asana.csv i opis w NARZEDZIA.md obejmują tylko pierwsze 4 etapy (bez interfejsu 2.0, tła i tłumaczenia); dodać opis importu jira-scrum.csv.
+
+*Kryteria akceptacji:*
+# Asana zawiera zadania sprintów 5–6
+# NARZEDZIA.md opisuje import jira-scrum.csv i mapowanie Story Points/Sprint
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- Asana zawiera zadania sprintów 5–6
+- NARZEDZIA.md opisuje import jira-scrum.csv i mapowanie Story Points/Sprint","Low","2","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","dokumentacja","",""
+"SN-39","E9","Task","STATUS.md: wyniki ostatniego przebiegu testów","*Opis:* Sekcja „Wyniki kontroli” w STATUS.md nie zawiera przebiegu po dodaniu tłumaczenia (TEST.cmd 8/8 OK, pytest 63, Playwright 14).
+
+*Kryteria akceptacji:*
+# STATUS.md zawiera wynik ostatniego TEST.cmd z datą
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- STATUS.md zawiera wynik ostatniego TEST.cmd z datą","Low","1","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","dokumentacja","",""
+"SN-40","E1","Task","Odbudowa ScienceNet.zip po dodaniu tłumaczenia opisów","*Opis:* ScienceNet.zip (124 pliki, 16.12) nie zawiera plików tłumaczenia (np. SourceDescription.tsx, migracja 0002_translations).
+
+*Kryteria akceptacji:*
+# Archiwum zawiera wszystkie pliki z git ls-files
+# Rozpakowana kopia przechodzi TEST.cmd i START.cmd
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- Archiwum zawiera wszystkie pliki z git ls-files
+- Rozpakowana kopia przechodzi TEST.cmd i START.cmd","Medium","2","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","infrastruktura","",""
+"SN-41","E8","Story","[Propozycja] Automatyczne testy na GitHubie (CI)","*User Story:* Jako członek zespołu chcę, aby testy uruchamiały się automatycznie po każdym wypchnięciu zmian, aby szybciej wykrywać regresje.
+
+*Opis:* Repozytorium nie ma workflow CI. Usprawnienie: GitHub Actions na windows-latest uruchamiające te same kontrole co TEST.cmd (bez testu na żywo).
+
+*Kryteria akceptacji:*
+# Workflow uruchamia ruff, pytest, migracje, ESLint, tsc, build i Playwright
+# Wynik jest widoczny przy każdym commicie na master
+# Brak sekretów w konfiguracji
+
+*Sprint:* SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","- Workflow uruchamia ruff, pytest, migracje, ESLint, tsc, build i Playwright
+- Wynik jest widoczny przy każdym commicie na master
+- Brak sekretów w konfiguracji","Low","5","SN Sprint 7 – Domknięcie dokumentacji i usprawnienia","To Do","sciencenet","testy","infrastruktura","propozycja"
