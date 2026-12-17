@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { connection } from "next/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { ApiProvider } from "@/components/ApiProvider";
+import { CosmicBackground } from "@/components/CosmicBackground";
 import { SiteHeader } from "@/components/SiteHeader";
 
 import "./globals.css";
@@ -27,7 +28,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="pl" className={`${sans.variable} ${mono.variable}`}>
       <body>
-        <div className="space-backdrop" aria-hidden="true" />
+        {/* Dekoracyjne tło kosmiczne (tryb zależy od adresu: start / wyniki / pozostałe widoki). */}
+        <Suspense fallback={null}>
+          <CosmicBackground />
+        </Suspense>
         <a href="#tresc" className="skip-link">
           Przejdź do treści
         </a>

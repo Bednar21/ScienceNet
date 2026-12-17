@@ -175,15 +175,22 @@ export function SearchView() {
 
   return (
     <>
+      {/* Napis techniczny i opis są zwijane animacją przy przejściu do wyników (inert = niedostępne dla klawiatury i czytników). */}
       <section className={urlKey ? "hero hero-compact" : "hero"} aria-labelledby="naglowek">
-        {!urlKey && <p className="kicker">NASA Image and Video Library · archiwum fotografii</p>}
+        <div className="hero-collapse" inert={Boolean(urlKey)}>
+          <div>
+            <p className="kicker">NASA Image and Video Library · archiwum fotografii</p>
+          </div>
+        </div>
         <h1 id="naglowek" className="hero-title">Przeszukuj archiwum zdjęć NASA</h1>
-        {!urlKey && (
-          <p className="lead">
-            Wyszukaj zdjęcia z NASA Image and Video Library, obejrzyj szczegóły i zapisuj własne notatki badawcze
-            w lokalnej bibliotece. Raz pobrane strony wyników są odtwarzane z lokalnej bazy SQLite.
-          </p>
-        )}
+        <div className="hero-collapse" inert={Boolean(urlKey)}>
+          <div>
+            <p className="lead">
+              Wyszukaj zdjęcia z NASA Image and Video Library, obejrzyj szczegóły i zapisuj własne notatki badawcze
+              w lokalnej bibliotece. Raz pobrane strony wyników są odtwarzane z lokalnej bazy SQLite.
+            </p>
+          </div>
+        </div>
       </section>
 
       <form className="command" role="search" onSubmit={onSubmit} noValidate aria-describedby="wskazowka">

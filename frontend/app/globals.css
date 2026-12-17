@@ -85,31 +85,48 @@ code { font-size: 0.88em; color: var(--text-soft); }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .icon { flex: none; }
 
-/* Tło: głęboka czerń + delikatne poświaty indygo/cyjan + siatka współrzędnych + gwiezdny pył. */
-.space-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.space-backdrop::before {
-  content: ""; position: absolute; inset: 0;
+/* ---------------------------------------------------------------- Cinematic Deep Space (tło) */
+/* Warstwy (od tyłu): baza z poświatą → mgławice (jeden canvas, lib/cosmos.ts) → gwiazdy i pył (canvas)
+   → siatka współrzędnych → welon przyciemniający obszar treści.
+   Tryb (data-mode) ustawia CosmicBackground na podstawie adresu: hero / results / subtle. */
+.cosmos {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   background:
-    radial-gradient(900px 520px at 12% -8%, rgba(99, 102, 241, 0.16), transparent 62%),
-    radial-gradient(760px 480px at 92% -4%, rgba(34, 211, 238, 0.10), transparent 60%),
-    radial-gradient(1200px 700px at 50% 120%, rgba(56, 189, 248, 0.06), transparent 60%),
+    radial-gradient(900px 600px at 8% 4%, rgba(49, 46, 129, 0.28), transparent 70%),
+    radial-gradient(800px 560px at 96% 22%, rgba(109, 40, 217, 0.12), transparent 70%),
+    radial-gradient(1000px 520px at 50% -10%, rgba(29, 78, 216, 0.1), transparent 70%),
+    var(--bg);
+}
+/* Margines 16 px: parallaksa przesuwa warstwę bez odsłaniania krawędzi. */
+.cosmos-nebulae { position: absolute; inset: -16px; transition: opacity 1.4s var(--ease); }
+.cosmos-nebula-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 3.2s ease; }
+.cosmos-nebula-canvas[data-ready] { opacity: 1; }
+.cosmos-stars { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 1.4s var(--ease); }
+.cosmos-grid {
+  position: absolute; inset: 0; opacity: 0.3; transition: opacity 1.4s var(--ease);
+  background:
     linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 72px 72px,
     linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px) 0 0 / 72px 72px;
   -webkit-mask-image: radial-gradient(1400px 820px at 50% 0%, #000 35%, transparent 85%);
   mask-image: radial-gradient(1400px 820px at 50% 0%, #000 35%, transparent 85%);
 }
-.space-backdrop::after {
-  content: ""; position: absolute; inset: 0; opacity: 0.55;
-  background-image:
-    radial-gradient(1px 1px at 23px 41px, rgba(248, 250, 252, 0.55), transparent 60%),
-    radial-gradient(1px 1px at 151px 97px, rgba(248, 250, 252, 0.35), transparent 60%),
-    radial-gradient(1.4px 1.4px at 287px 19px, rgba(165, 243, 252, 0.45), transparent 60%),
-    radial-gradient(1px 1px at 341px 213px, rgba(248, 250, 252, 0.3), transparent 60%),
-    radial-gradient(1px 1px at 79px 263px, rgba(199, 210, 254, 0.35), transparent 60%);
-  background-size: 360px 300px;
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%);
-  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+/* Welon: przyciemnia obszar nagłówka i wyszukiwarki, żeby mgławice nie konkurowały z tekstem. */
+.cosmos-veil {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 40% 30% at 50% 34%, rgba(5, 7, 13, 0.6), rgba(5, 7, 13, 0.22) 60%, transparent 85%),
+    radial-gradient(ellipse 36% 26% at 50% 66%, rgba(5, 7, 13, 0.55), transparent 80%),
+    linear-gradient(to bottom, transparent 55%, rgba(5, 7, 13, 0.7) 100%);
 }
+.cosmos-veil::after { content: ""; position: absolute; inset: 0; background: rgba(5, 7, 13, 0.42); opacity: 0; transition: opacity 1.4s var(--ease); }
+.cosmos[data-mode="results"] .cosmos-nebulae { opacity: 0.42; }
+.cosmos[data-mode="results"] .cosmos-stars { opacity: 0.6; }
+.cosmos[data-mode="results"] .cosmos-grid { opacity: 0.7; }
+.cosmos[data-mode="results"] .cosmos-veil::after { opacity: 1; }
+.cosmos[data-mode="subtle"] .cosmos-nebulae { opacity: 0.26; }
+.cosmos[data-mode="subtle"] .cosmos-stars { opacity: 0.42; }
+.cosmos[data-mode="subtle"] .cosmos-grid { opacity: 0.7; }
+.cosmos[data-mode="subtle"] .cosmos-veil::after { opacity: 1; }
 
 .skip-link {
   position: absolute; left: 12px; top: -60px; z-index: 100;
@@ -180,7 +197,7 @@ code { font-size: 0.88em; color: var(--text-soft); }
   box-shadow: 0 10px 28px -12px rgba(34, 211, 238, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-primary:hover { background: linear-gradient(135deg, #67e8f9, #7dd3fc); color: #03131c; border-color: transparent; box-shadow: 0 12px 32px -12px rgba(34, 211, 238, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
-.btn-glass { background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-color: var(--line-strong); color: var(--text-soft); }
+.btn-glass { background: rgba(255, 255, 255, 0.035); border-color: var(--line-strong); color: var(--text-soft); }
 .btn-glass:hover { background: var(--cyan-soft); border-color: var(--cyan-line); color: #cffafe; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--line); color: var(--text); }
@@ -228,7 +245,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: rgba(2
 .input-icon input { padding-left: 40px; }
 
 /* ---------------------------------------------------------------- hero */
-.hero { text-align: center; padding: 76px 0 34px; }
+.hero { text-align: center; padding: 84px 0 36px; transition: padding 0.7s var(--ease); }
 .hero .kicker { justify-content: center; }
 .hero-title {
   font-size: clamp(2.3rem, 5.4vw, 4.3rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.06;
@@ -238,18 +255,31 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: rgba(2
 }
 .hero .lead { color: var(--text-2); max-width: 640px; margin: 0 auto; font-size: 1.02rem; text-wrap: pretty; }
 .hero-compact { text-align: left; padding: 30px 0 18px; }
+/* Przejście start ↔ wyniki: napis techniczny i opis zwijają się płynnie, nagłówek wchodzi w nowym rozmiarze. */
+.hero-collapse { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.7s var(--ease), opacity 0.5s ease; }
+.hero-collapse > div { min-height: 0; overflow: hidden; }
+.hero-compact .hero-collapse { grid-template-rows: 0fr; opacity: 0; }
+.hero:not(.hero-compact) .kicker { animation: rise-in 0.9s var(--ease) both; }
+.hero:not(.hero-compact) .lead { animation: rise-in 1s 0.1s var(--ease) both; }
+.hero-title { animation: hero-title-in 1s var(--ease) both; }
+.hero-compact .hero-title { animation: hero-title-compact 0.6s var(--ease) both; }
+.results { animation: rise-in 0.6s 0.08s var(--ease) both; }
+@keyframes hero-title-in { from { opacity: 0; transform: translateY(16px) scale(0.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hero-title-compact { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .hero-compact .hero-title { font-size: clamp(1.4rem, 2.2vw, 1.8rem); letter-spacing: -0.03em; margin: 0; max-width: none; }
 
 /* ---------------------------------------------------------------- Command Center */
 .command {
   position: relative; border-radius: var(--radius-xl); padding: 16px 18px 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018)), rgba(8, 11, 20, 0.55);
   border: 1px solid var(--line);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: border-color 0.3s, box-shadow 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s, max-width 0.8s var(--ease);
 }
-.hero:not(.hero-compact) + .command { max-width: 920px; margin: 0 auto; }
+.hero + .command { max-width: 920px; margin: 0 auto; }
+.hero-compact + .command { max-width: var(--content); }
 .command:focus-within { border-color: rgba(34, 211, 238, 0.3); box-shadow: var(--shadow-lg), 0 0 0 1px rgba(34, 211, 238, 0.15), 0 0 60px -20px rgba(34, 211, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .command-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .command-label { font-family: var(--font-mono-stack); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2); font-weight: 500; }
@@ -326,8 +356,8 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .card-center {
   position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; max-width: calc(100% - 20px);
   padding: 3px 8px; border-radius: 7px; font-family: var(--font-mono-stack); font-size: 0.68rem; letter-spacing: 0.08em;
-  color: var(--text-soft); background: rgba(5, 7, 13, 0.6); border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--text-soft); background: rgba(5, 7, 13, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .card .lazy-image img.is-loaded { transition: opacity 0.45s ease, transform 0.7s var(--ease); }
 .card:not(.card-skeleton):hover .lazy-image img.is-loaded { transform: scale(1.05); }
@@ -513,9 +543,15 @@ dialog.confirm .actions { justify-content: flex-end; margin-top: 18px; }
 }
 @media (max-width: 640px) {
   main { padding: 4px 16px 56px; }
+  /* Telefon: mniej rozmycia (tańsze kompozytowanie); układ mgławic pod ekran pionowy ustawia lib/cosmos.ts. */
+  .site-header { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .command, .telemetry, .detail-info, .form { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cosmos-grid { display: none; }
   .site-header-inner, .site-footer-inner { padding-left: 16px; padding-right: 16px; }
   .nav-link { padding: 7px 11px; }
-  .hero { padding: 44px 0 24px; }
+  .hero { padding: 48px 0 26px; }
+  .hero-compact { padding: 22px 0 14px; }
+  .hero .kicker { font-size: 0.64rem; letter-spacing: 0.06em; }
   .hero .lead { font-size: 0.95rem; }
   .command { padding: 14px; border-radius: 16px; }
   .command-shortcut { display: none; }
@@ -547,6 +583,7 @@ dialog.confirm .actions { justify-content: flex-end; margin-top: 18px; }
 
 /* Ograniczony ruch: bez animacji, uniesień i powiększeń. */
 @media (prefers-reduced-motion: reduce) {
+  .hero-collapse { transition: none !important; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .card:hover, .card:focus-within, .entry-row:hover, .entry-row:focus-within { transform: none !important; }
   .card:hover .lazy-image img.is-loaded { transform: none !important; }
